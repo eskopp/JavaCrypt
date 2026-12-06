@@ -8,9 +8,17 @@ on:
     branches:
       - main
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
 
     defaults:
       run:
@@ -43,51 +51,35 @@ jobs:
         name: jacoco-report
         path: target/site/jacoco
 
-    - name: Start Tool (usage must exit with code 1)
+    - name: Smoke test the jar
       run: |
-        set +e
-        java -jar target/JavaCrypt.jar
-        code=$?
-        if [ "$code" -ne 1 ]; then
-          echo "Expected exit code 1, got $code"
+        jar=target/JavaCrypt.jar
+        dir=target/smoke
+        mkdir -p "$dir"
+
+        expect_exit() {
+          expected=$1
+          shift
+          set +e
+          "$@" > /dev/null 2>&1
+          code=$?
+          set -e
+          if [ "$code" -ne "$expected" ]; then
+            echo "Expected exit code $expected, got $code: $*"
+            exit 1
+          fi
+        }
+
+        expect_exit 1 java -jar "$jar"
+
+        java -jar "$jar" -genkeys "$dir/priv.key" "$dir/pub.key"
+        echo "Dear readers, today's weather is best described as a blend of unpleasant dampness and ominous clouds." > "$dir/plain.txt"
+        java -jar "$jar" -encrypt "$dir/pub.key" "$dir/plain.txt" "$dir/encrypted.dat"
+        java -jar "$jar" -decrypt "$dir/priv.key" "$dir/encrypted.dat" "$dir/decrypted.txt"
+        cmp "$dir/plain.txt" "$dir/decrypted.txt"
+
+        expect_exit 2 java -jar "$jar" -copy "$dir/missing.txt" "$dir/copy.txt"
+        if [ -e "$dir/copy.txt" ]; then
+          echo "A failed copy must not leave an output file"
           exit 1
         fi
-
-    - name: Generate Keys
-      run: java -jar target/JavaCrypt.jar -genkeys priv.key pub.key
-
-    - name: create Test (clear) File
-      run: |
-        crypt_file="weather_report.txt"
-        if [ ! -e "$crypt_file" ]; then
-            echo "Dear readers, today's weather is best described as a blend of unpleasant dampness and ominous clouds." > "$crypt_file"
-        else
-            exit 1
-        fi
-          touch encrypt.txt
-          touch decrypt.txt
-
-    - name: encrypt file
-      run: java -jar target/JavaCrypt.jar -encrypt pub.key weather_report.txt encrypt.txt
-
-    - name: decrypt file
-      run: java -jar target/JavaCrypt.jar -decrypt priv.key encrypt.txt decrypt.txt
-
-    - name: compare files
-      run: |
-        datei1="decrypt.txt"
-        datei2="weather_report.txt"
-        cat $datei1
-        cat $datei2
-
-        if [ -e "$datei1" ] && [ -e "$datei2" ]; then
-         if ! cmp -s "$datei1" "$datei2"; then
-                exit 1
-            fi
-        fi
-
-    - name: Clean Up
-      run: |
-        rm -rf *.key
-        rm -rf *.txt
-        git clean -fX
