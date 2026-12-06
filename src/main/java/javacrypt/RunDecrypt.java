@@ -11,9 +11,12 @@ package javacrypt;
 
 import java.util.List;
 import java.io.File;
+import java.security.InvalidKeyException;
 import java.security.Key;
+import java.security.NoSuchAlgorithmException;
 import java.security.PrivateKey;
 import javax.crypto.Cipher;
+import javax.crypto.NoSuchPaddingException;
 
 /**
  * This class represents the RunDecrypt command, which performs RSA decryption using the private key.
@@ -55,15 +58,8 @@ public class RunDecrypt extends RunnableBase {
      * @throws Exception If an error occurs during decryption.
      */
     public byte[] crypt(byte[] text, Key key, Cipher cipher) throws Exception {
-        byte[] decryptedText = null;
-        try {
-            cipher.init(Cipher.DECRYPT_MODE, (PrivateKey) key);
-            decryptedText = cipher.doFinal(text);
-        } catch (Exception e) {
-            System.err.println("Exception: " + e.getMessage());
-            throw e;
-        }
-        return decryptedText;
+        cipher.init(Cipher.DECRYPT_MODE, (PrivateKey) key);
+        return cipher.doFinal(text);
     }
 
     /**
@@ -72,7 +68,7 @@ public class RunDecrypt extends RunnableBase {
      * @param args The command-line arguments.
      */
     @Override
-    public void run(List<String> args) {
+    public void run(List<String> args) throws Exception {
         int size = 0;
         System.out.println("RunDecrypt");
 
@@ -103,12 +99,8 @@ public class RunDecrypt extends RunnableBase {
             outputFile = new File(DEFAULT_OFILE);
         }
 
-        try {
-            PrivateKey privateKey = (PrivateKey) getKeyObjectFromFile(privateKeyFile);
-            size = encryptDecryptFile(privateKey, inputFile, outputFile);
-        } catch (Exception ex) {
-            System.err.println("EXCEPTION: run : " + ex.getMessage());
-        }
+        PrivateKey privateKey = (PrivateKey) getKeyObjectFromFile(privateKeyFile);
+        size = encryptDecryptFile(privateKey, inputFile, outputFile);
 
         System.out.println("Number of bytes transferred: " + size);
     }
@@ -121,14 +113,12 @@ public class RunDecrypt extends RunnableBase {
      */
     @Override
     protected Cipher getCipher(Key key) {
-        Cipher cipher = null;
         try {
-            PrivateKey privKey = (PrivateKey) key;
-            cipher = Cipher.getInstance(CRYPTO_ALGORITHMUS);
-            cipher.init(Cipher.DECRYPT_MODE, privKey);
-        } catch (Exception ex) {
-            System.err.println("EXCEPTION: getCipher : " + ex.getMessage());
+            Cipher cipher = Cipher.getInstance(CRYPTO_ALGORITHMUS);
+            cipher.init(Cipher.DECRYPT_MODE, (PrivateKey) key);
+            return cipher;
+        } catch (NoSuchAlgorithmException | NoSuchPaddingException | InvalidKeyException ex) {
+            throw new IllegalStateException("Cannot create cipher: " + ex.getMessage(), ex);
         }
-        return cipher;
     }
 }

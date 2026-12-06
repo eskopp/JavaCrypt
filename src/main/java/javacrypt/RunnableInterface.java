@@ -29,5 +29,5 @@ public interface RunnableInterface {
      *
      * @param args Strings of file names
      */
-    void run(List<String> args);
+    void run(List<String> args) throws Exception;
 }
