@@ -70,7 +70,7 @@ public class MyCryptMain {
      * Runs the program without terminating the JVM.
      *
      * @param args The command-line arguments.
-     * @return The exit code: 0 on success, 1 if the usage was wrong.
+     * @return The exit code: 0 on success, 1 if the usage was wrong, 2 if the command failed.
      * @throws Exception If an error occurs.
      */
     static int execute(String[] args) throws Exception {
@@ -90,8 +90,12 @@ public class MyCryptMain {
         // Instantiation using the factory method:
         RunnableInterface myRun = runnableKeyValueFactory.getInstanceFromKey(cmdKey);
 
-        // Call the run method
-        myRun.run(optArgList);
+        try {
+            myRun.run(optArgList);
+        } catch (Exception e) {
+            System.err.println("Error: " + (e.getMessage() != null ? e.getMessage() : e));
+            return 2;
+        }
 
         System.out.println("End of the program.");
         return 0;

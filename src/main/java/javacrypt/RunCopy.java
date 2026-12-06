@@ -84,7 +84,7 @@ public class RunCopy extends RunnableBase {
      * @param args The command-line arguments.
      */
     @Override
-    public void run(List<String> args) {
+    public void run(List<String> args) throws Exception {
         int size = 0;
 
         // Input file
@@ -111,12 +111,7 @@ public class RunCopy extends RunnableBase {
             outputFile = new File(DEFAULT_OFILE);
         }
 
-        try {
-            // Perform the file copying operation without encryption
-            size = encryptDecryptFile(null, inputFile, outputFile);
-        } catch (Exception ex) {
-            System.err.println("Exception: " + ex.toString() + " : " + ex.getMessage());
-        }
+        size = encryptDecryptFile(null, inputFile, outputFile);
         System.out.println("Number of bytes transferred: " + size);
     }
 }

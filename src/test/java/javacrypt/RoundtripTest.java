@@ -22,7 +22,7 @@ class RoundtripTest {
     private Path pub;
 
     @BeforeEach
-    void generateKeys() {
+    void generateKeys() throws Exception {
         priv = dir.resolve("priv.key");
         pub = dir.resolve("pub.key");
         new RunGenKeys().run(Arrays.asList(priv.toString(), pub.toString()));

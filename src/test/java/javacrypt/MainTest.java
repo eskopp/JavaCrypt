@@ -49,6 +49,14 @@ class MainTest {
     }
 
     @Test
+    void failingCommandPrintsErrorAndReturnsTwo() throws Exception {
+        String missing = dir.resolve("missing").toString();
+
+        assertEquals(2, MyCryptMain.execute(new String[]{"-copy", missing, dir.resolve("out").toString()}));
+        assertTrue(errText().contains("Error:"));
+    }
+
+    @Test
     void fullCycleThroughMain() throws Exception {
         Path priv = dir.resolve("priv.key");
         Path pub = dir.resolve("pub.key");

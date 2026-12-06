@@ -10,6 +10,9 @@
 package javacrypt;
 
 import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.security.*;
 import java.util.Arrays;
 import javax.crypto.Cipher;
@@ -81,22 +84,23 @@ public abstract class RunnableBase implements RunnableInterface {
         int size = 0;
 
         Cipher cipher = getCipher(key);
-        int maxBufSize = getCryptoBufSize();
-        byte[] buf = new byte[maxBufSize];
+        byte[] buf = new byte[getCryptoBufSize()];
+        Path target = dstFile.toPath().toAbsolutePath();
+        Path tmp = Files.createTempFile(target.getParent(), ".javacrypt", ".tmp");
 
-        try (InputStream inputReader = new FileInputStream(srcFile);
-             OutputStream outputWriter = new FileOutputStream(dstFile)) {
-
-            int bufl;
-
-            while ((bufl = inputReader.read(buf)) != -1) {
-                byte[] chunk = (bufl == buf.length) ? buf : Arrays.copyOf(buf, bufl);
-                byte[] encText = crypt(chunk, key, cipher);
-                outputWriter.write(encText);
-                size += bufl;
+        try {
+            try (InputStream in = new FileInputStream(srcFile);
+                 OutputStream out = Files.newOutputStream(tmp)) {
+                int bufl;
+                while ((bufl = in.read(buf)) != -1) {
+                    byte[] chunk = (bufl == buf.length) ? buf : Arrays.copyOf(buf, bufl);
+                    out.write(crypt(chunk, key, cipher));
+                    size += bufl;
+                }
             }
-
-            outputWriter.flush();
+            Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING);
+        } finally {
+            Files.deleteIfExists(tmp);
         }
 
         return size;

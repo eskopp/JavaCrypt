@@ -64,13 +64,8 @@ public class RunEncrypt extends RunnableBase {
      * @throws Exception If an error occurs during encryption.
      */
     public byte[] crypt(byte[] text, Key key, Cipher cipher) throws Exception {
-        try {
-            cipher.init(Cipher.ENCRYPT_MODE, (PublicKey) key);
-            return cipher.doFinal(text);
-        } catch (Exception e) {
-            System.out.println("Exception: " + e.getMessage());
-            throw e;
-        }
+        cipher.init(Cipher.ENCRYPT_MODE, (PublicKey) key);
+        return cipher.doFinal(text);
     }
 
     /**
@@ -97,7 +92,7 @@ public class RunEncrypt extends RunnableBase {
      * @param args The command-line arguments.
      */
     @Override
-    public void run(List<String> args) {
+    public void run(List<String> args) throws Exception {
         System.out.println("RunEncrypt");
 
         int size = 0;
@@ -129,13 +124,8 @@ public class RunEncrypt extends RunnableBase {
             outputFile = new File(DEFAULT_OFILE);
         }
 
-        PublicKey pubKey = null;
-        try {
-            pubKey = (PublicKey) getKeyObjectFromFile(publicKeyFile);
-            size = encryptDecryptFile(pubKey, inputFile, outputFile);
-        } catch (Exception ex) {
-            System.err.println("EXCEPTION: run : " + ex.getMessage());
-        }
+        PublicKey pubKey = (PublicKey) getKeyObjectFromFile(publicKeyFile);
+        size = encryptDecryptFile(pubKey, inputFile, outputFile);
 
         System.out.println("Number of bytes transferred: " + size);
     }

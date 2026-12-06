@@ -35,7 +35,7 @@ public class RunGenKeys extends RunnableBase {
      * @param args The command-line arguments.
      */
     @Override
-    public void run(List<String> args) {
+    public void run(List<String> args) throws Exception {
         System.out.println("RunGenKeys");
 
         // Private key file
@@ -56,28 +56,15 @@ public class RunGenKeys extends RunnableBase {
             publicKeyFile = new File(DEFAULT_FILE_PUB);
         }
 
-        try {
-            // Generate key pair
-            KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance(CRYPTO_ALGORITHMUS);
-            keyPairGenerator.initialize(KEY_LENGTH);
-            KeyPair keyPair = keyPairGenerator.generateKeyPair();
-            PrivateKey privateKey = keyPair.getPrivate();
-            PublicKey publicKey = keyPair.getPublic();
+        KeyPairGenerator keyPairGenerator = KeyPairGenerator.getInstance(CRYPTO_ALGORITHMUS);
+        keyPairGenerator.initialize(KEY_LENGTH);
+        KeyPair keyPair = keyPairGenerator.generateKeyPair();
 
-            // Write private key to file
-            writeKeyToFile(privateKey, privateKeyFile);
+        writeKeyToFile(keyPair.getPrivate(), privateKeyFile);
+        writeKeyToFile(keyPair.getPublic(), publicKeyFile);
 
-            // Write public key to file
-            writeKeyToFile(publicKey, publicKeyFile);
-
-            System.out.println("Private key file: " + privateKeyFile.getCanonicalPath());
-            System.out.println("Public key file: " + publicKeyFile.getCanonicalPath());
-        } catch (NoSuchAlgorithmException e) {
-            System.err.println("The algorithm '" + CRYPTO_ALGORITHMUS + "' is not implemented!");
-            System.exit(2);
-        } catch (IOException e) {
-            System.err.println("IOException: " + e.getMessage());
-        }
+        System.out.println("Private key file: " + privateKeyFile.getCanonicalPath());
+        System.out.println("Public key file: " + publicKeyFile.getCanonicalPath());
     }
 
     /**
