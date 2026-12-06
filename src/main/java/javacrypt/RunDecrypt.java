@@ -58,7 +58,6 @@ public class RunDecrypt extends RunnableBase {
      * @throws Exception If an error occurs during decryption.
      */
     public byte[] crypt(byte[] text, Key key, Cipher cipher) throws Exception {
-        cipher.init(Cipher.DECRYPT_MODE, (PrivateKey) key);
         return cipher.doFinal(text);
     }
 
