@@ -19,17 +19,25 @@ class MainTest {
     @TempDir
     Path dir;
 
+    private final PrintStream originalOut = System.out;
     private final PrintStream originalErr = System.err;
+    private final ByteArrayOutputStream out = new ByteArrayOutputStream();
     private final ByteArrayOutputStream err = new ByteArrayOutputStream();
 
     @BeforeEach
-    void captureErr() {
+    void captureOutput() {
+        System.setOut(new PrintStream(out, true, StandardCharsets.UTF_8));
         System.setErr(new PrintStream(err, true, StandardCharsets.UTF_8));
     }
 
     @AfterEach
-    void restoreErr() {
+    void restoreOutput() {
+        System.setOut(originalOut);
         System.setErr(originalErr);
+    }
+
+    private String outText() {
+        return new String(out.toByteArray(), StandardCharsets.UTF_8);
     }
 
     private String errText() {
@@ -40,6 +48,20 @@ class MainTest {
     void noArgumentsPrintsUsageAndFails() throws Exception {
         assertEquals(1, JavaCryptMain.execute(new String[0]));
         assertTrue(errText().contains("Usage:"));
+    }
+
+    @Test
+    void helpPrintsUsageToStdoutAndSucceeds() throws Exception {
+        assertEquals(0, JavaCryptMain.execute(new String[]{"--help"}));
+        assertTrue(outText().contains("Commands:"));
+        assertTrue(outText().contains("-genkeys"));
+        assertEquals("", errText());
+    }
+
+    @Test
+    void unknownCommandNamesTheCommand() throws Exception {
+        assertEquals(1, JavaCryptMain.execute(new String[]{"-bogus"}));
+        assertTrue(errText().contains("unknown command '-bogus'"));
     }
 
     @Test
@@ -72,6 +94,9 @@ class MainTest {
         assertEquals(0, JavaCryptMain.execute(new String[]{"-decrypt", priv.toString(), enc.toString(), dec.toString()}));
 
         assertArrayEquals(plain, Files.readAllBytes(dec));
+        assertTrue(outText().contains("Generated a 1024-bit RSA key pair."));
+        assertTrue(outText().contains("Encrypted " + in + " -> " + enc + " (" + plain.length + " bytes in, "));
+        assertTrue(outText().contains("Decrypted " + enc + " -> " + dec));
     }
 
     @Test

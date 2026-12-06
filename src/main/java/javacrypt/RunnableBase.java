@@ -19,10 +19,18 @@ public abstract class RunnableBase implements RunnableInterface {
 
     abstract protected Cipher getCipher(Key key);
 
-    protected Object getKeyObjectFromFile(File keyFile) throws IOException, ClassNotFoundException {
+    protected <T extends Key> T readKey(File keyFile, Class<T> type) throws IOException, ClassNotFoundException {
+        Object key;
         try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(keyFile))) {
-            return ois.readObject();
+            key = ois.readObject();
+        } catch (StreamCorruptedException e) {
+            throw new IOException(keyFile + " is not a JavaCrypt key file", e);
         }
+        if (!type.isInstance(key)) {
+            String kind = type == PrivateKey.class ? "private" : "public";
+            throw new IOException(keyFile + " does not contain a " + kind + " key");
+        }
+        return type.cast(key);
     }
 
     public int encryptDecryptFile(Key key, File srcFile, File dstFile) throws Exception {

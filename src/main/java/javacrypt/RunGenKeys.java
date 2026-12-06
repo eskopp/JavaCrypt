@@ -12,8 +12,6 @@ public class RunGenKeys extends RunnableBase {
 
     @Override
     public void run(List<String> args) throws Exception {
-        System.out.println("RunGenKeys");
-
         File privateKeyFile;
         File publicKeyFile;
 
@@ -36,8 +34,9 @@ public class RunGenKeys extends RunnableBase {
         writeKeyToFile(keyPair.getPrivate(), privateKeyFile);
         writeKeyToFile(keyPair.getPublic(), publicKeyFile);
 
-        System.out.println("Private key file: " + privateKeyFile.getCanonicalPath());
-        System.out.println("Public key file: " + publicKeyFile.getCanonicalPath());
+        System.out.println("Generated a " + KEY_LENGTH + "-bit RSA key pair.");
+        System.out.println("  Private key: " + privateKeyFile.getCanonicalPath() + "  (keep this secret)");
+        System.out.println("  Public key:  " + publicKeyFile.getCanonicalPath());
     }
 
     private void writeKeyToFile(Key key, File file) throws IOException {

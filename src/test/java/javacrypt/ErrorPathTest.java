@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -60,6 +61,39 @@ class ErrorPathTest {
 
         assertFalse(Files.exists(dec));
         assertEquals(List.of("enc.dat", "in.txt", "priv1.key", "priv2.key", "pub1.key", "pub2.key"), fileNames());
+    }
+
+    @Test
+    void decryptWithPublicKeyFileSaysSo() throws Exception {
+        Path pub = dir.resolve("pub.key");
+        new RunGenKeys().run(Arrays.asList(dir.resolve("priv.key").toString(), pub.toString()));
+
+        IOException e = assertThrows(IOException.class, () -> new RunDecrypt().run(
+            Arrays.asList(pub.toString(), dir.resolve("in.dat").toString(), dir.resolve("out.dat").toString())));
+
+        assertTrue(e.getMessage().contains("does not contain a private key"));
+    }
+
+    @Test
+    void encryptWithPrivateKeyFileSaysSo() throws Exception {
+        Path priv = dir.resolve("priv.key");
+        new RunGenKeys().run(Arrays.asList(priv.toString(), dir.resolve("pub.key").toString()));
+
+        IOException e = assertThrows(IOException.class, () -> new RunEncrypt().run(
+            Arrays.asList(priv.toString(), dir.resolve("in.dat").toString(), dir.resolve("out.dat").toString())));
+
+        assertTrue(e.getMessage().contains("does not contain a public key"));
+    }
+
+    @Test
+    void keyFileThatIsNoKeyIsRejected() throws Exception {
+        Path notAKey = dir.resolve("notes.txt");
+        Files.write(notAKey, "just some text".getBytes(StandardCharsets.UTF_8));
+
+        IOException e = assertThrows(IOException.class, () -> new RunEncrypt().run(
+            Arrays.asList(notAKey.toString(), notAKey.toString(), dir.resolve("out.dat").toString())));
+
+        assertTrue(e.getMessage().contains("is not a JavaCrypt key file"));
     }
 
     @Test
