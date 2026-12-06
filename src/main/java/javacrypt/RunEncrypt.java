@@ -64,7 +64,6 @@ public class RunEncrypt extends RunnableBase {
      * @throws Exception If an error occurs during encryption.
      */
     public byte[] crypt(byte[] text, Key key, Cipher cipher) throws Exception {
-        cipher.init(Cipher.ENCRYPT_MODE, (PublicKey) key);
         return cipher.doFinal(text);
     }
 
