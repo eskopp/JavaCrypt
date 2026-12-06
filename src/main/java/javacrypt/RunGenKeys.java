@@ -1,12 +1,3 @@
-/*
- * File: RunGenKeys.java
- * Package: javacrypt
- * Author: Erik Skopp
- * Created: 10.06.2018
- * Modified: 18.11.2023
- * Version: 1.0.4
- */
-
 package javacrypt;
 
 import java.io.*;
@@ -14,34 +5,16 @@ import java.security.*;
 import java.util.List;
 import javax.crypto.Cipher;
 
-/**
- * This class represents the RunGenKeys command, which generates a pair of RSA keys.
- * It extends the RunnableBase class.
- *
- * Command-line arguments:
- * [privkeyfile] [pubkeyfile]: Generates a private key file and a public key file.
- */
+/** Generates an RSA key pair. Arguments: [privkeyfile] [pubkeyfile] */
 public class RunGenKeys extends RunnableBase {
-
-    // Default private key file name if not specified through the command line
     public static final String DEFAULT_FILE_PRIV = "priv.key";
-
-    // Default public key file name if not specified through the command line
     public static final String DEFAULT_FILE_PUB = "pub.key";
 
-    /**
-     * Executes the RunGenKeys command.
-     *
-     * @param args The command-line arguments.
-     */
     @Override
     public void run(List<String> args) throws Exception {
         System.out.println("RunGenKeys");
 
-        // Private key file
         File privateKeyFile;
-
-        // Public key file
         File publicKeyFile;
 
         if (!args.isEmpty()) {
@@ -67,13 +40,6 @@ public class RunGenKeys extends RunnableBase {
         System.out.println("Public key file: " + publicKeyFile.getCanonicalPath());
     }
 
-    /**
-     * Writes the given key to a file.
-     *
-     * @param key  The key to write.
-     * @param file The file to write the key to.
-     * @throws IOException If the file cannot be written.
-     */
     private void writeKeyToFile(Key key, File file) throws IOException {
         try (FileOutputStream fos = new FileOutputStream(file);
              ObjectOutputStream oos = new ObjectOutputStream(fos)) {
@@ -81,35 +47,16 @@ public class RunGenKeys extends RunnableBase {
         }
     }
 
-    /**
-     * Returns the cipher.
-     *
-     * @return The cipher.
-     */
     @Override
     protected Cipher getCipher(Key key) {
         return null;
     }
 
-    /**
-     * Encrypts or decrypts the given text using the provided key and cipher.
-     *
-     * @param text   The text to encrypt or decrypt.
-     * @param key    The key.
-     * @param cipher The cipher.
-     * @return The encrypted or decrypted text.
-     * @throws Exception If an error occurs during encryption or decryption.
-     */
     @Override
     public byte[] crypt(byte[] text, Key key, Cipher cipher) throws Exception {
         throw new UnsupportedOperationException("Not supported.");
     }
 
-    /**
-     * Returns the size of the crypto buffer.
-     *
-     * @return The buffer size.
-     */
     @Override
     public int getCryptoBufSize() {
         return 100;

@@ -1,12 +1,3 @@
-/*
- * File: RunEncrypt.java
- * Package: javacrypt
- * Author: Erik Skopp
- * Created: 10.06.2018
- * Modified: 18.11.2023
- * Version: 1.0.4
- */
-
 package javacrypt;
 
 import java.io.File;
@@ -18,61 +9,22 @@ import java.util.List;
 import javax.crypto.Cipher;
 import javax.crypto.NoSuchPaddingException;
 
-/**
- * This class represents the RunEncrypt command, which performs RSA encryption using the public key.
- * It extends the RunnableBase class.
- *
- * Command-line arguments:
- * [pubkeyfile] [ifile] [ofile]: Encrypts the input file using the public key and saves the result to the output file.
- */
+/** Encrypts a file with a public key. Arguments: [pubkeyfile] [ifile] [ofile] */
 public class RunEncrypt extends RunnableBase {
-
-    // Default public key file name if not specified through the command line
     public static final String DEFAULT_KEY_FILE = "pub.key";
-
-    // Default input file name if not specified through the command line
     public static final String DEFAULT_IFILE = "encr_inp.dat";
-
-    // Default output file name if not specified through the command line
     public static final String DEFAULT_OFILE = "encr_outp.dat";
-
-    // Size of the crypto buffer
+    // 1024-bit RSA with PKCS#1 padding takes at most 117 bytes per block
     public static final int RSA_ENCRYPT_BUFSIZE = 100;
 
-    /**
-     * Constructor
-     */
-    public RunEncrypt() {
-    }
-
-    /**
-     * Returns the size of the crypto buffer.
-     *
-     * @return The buffer size.
-     */
     public int getCryptoBufSize() {
         return RSA_ENCRYPT_BUFSIZE;
     }
 
-    /**
-     * Encrypts the given text using the provided public key and cipher.
-     *
-     * @param text   The original unencrypted text.
-     * @param key    The public key.
-     * @param cipher The cipher.
-     * @return The encrypted text.
-     * @throws Exception If an error occurs during encryption.
-     */
     public byte[] crypt(byte[] text, Key key, Cipher cipher) throws Exception {
         return cipher.doFinal(text);
     }
 
-    /**
-     * Returns the cipher for encryption.
-     *
-     * @param key The public key.
-     * @return The cipher for encryption.
-     */
     @Override
     protected Cipher getCipher(Key key) {
         try {
@@ -85,24 +37,14 @@ public class RunEncrypt extends RunnableBase {
         }
     }
 
-    /**
-     * Executes the RunEncrypt command.
-     *
-     * @param args The command-line arguments.
-     */
     @Override
     public void run(List<String> args) throws Exception {
         System.out.println("RunEncrypt");
 
         int size = 0;
 
-        // Input file
         File publicKeyFile = null;
-
-        // Input file
         File inputFile = null;
-
-        // Output file
         File outputFile = null;
 
         if (!args.isEmpty()) {

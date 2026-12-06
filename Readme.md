@@ -36,6 +36,8 @@ java -jar target/JavaCrypt.jar -decrypt [priv_keyfile] [ifile] [ofile]
 java -jar target/JavaCrypt.jar -copy [ifile] [ofile]
 ```
 
+The exit code is `0` on success, `1` for wrong usage and `2` if a command failed. On failure an error message is printed to stderr and no partial output file is left behind.
+
 ### Generate Keys
 
 Generates an RSA key pair and writes it to the given files, in Java's own serialized object format
