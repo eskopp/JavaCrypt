@@ -6,6 +6,8 @@ A small command-line tool for RSA file encryption, decryption, key generation, a
 
 > **Note:** [v1.0.4](https://github.com/eskopp/JavaCrypt/releases/tag/v1.0.4) (commit [`c9121e8`](https://github.com/eskopp/JavaCrypt/commit/c9121e8198add0c8276bff824c596c7627b6a32d), 19 November 2023) is the release submitted as my Abitur exam project. Everything after that is just bugfixes and small adjustments.
 
+> **Warning:** JavaCrypt is a demo, not a secure tool. It was written for a seminar course (Seminarfach) at school as part of the Abitur and is not meant for production or for protecting real data. Among other things, it encrypts every block directly with 1024-bit RSA, which is too weak and slow for real use, and it stores keys as serialized Java objects, which is not a safe format. I extend the project when I have time.
+
 ## Install Java
 
 The only thing you need to install yourself is a JDK (17 or newer).
