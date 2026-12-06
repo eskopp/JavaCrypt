@@ -21,7 +21,8 @@ public abstract class RunnableBase implements RunnableInterface {
 
     protected <T extends Key> T readKey(File keyFile, Class<T> type) throws IOException, ClassNotFoundException {
         Object key;
-        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(keyFile))) {
+        try (FileInputStream in = new FileInputStream(keyFile);
+             ObjectInputStream ois = new ObjectInputStream(in)) {
             key = ois.readObject();
         } catch (StreamCorruptedException e) {
             throw new IOException(keyFile + " is not a JavaCrypt key file", e);
