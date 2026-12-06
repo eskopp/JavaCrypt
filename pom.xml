@@ -96,7 +96,7 @@
         <configuration>
           <archive>
             <manifest>
-              <mainClass>javacrypt.MyCryptMain</mainClass>
+              <mainClass>javacrypt.JavaCryptMain</mainClass>
             </manifest>
           </archive>
         </configuration>

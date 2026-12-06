@@ -14,7 +14,7 @@ import java.util.List;
 /**
  * Runnable Interface
  * <p>
- * This interface defines the contract for a runnable entity in the MyCrypt program.
+ * This interface defines the contract for a runnable entity in the JavaCrypt program.
  * Any class that implements this interface must provide an implementation for the run() method.
  * The run() method takes a list of file names as strings and performs the processing logic accordingly.
  *

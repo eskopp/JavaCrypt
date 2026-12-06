@@ -1,5 +1,5 @@
 /*
- * File: MyCryptMain.java
+ * File: JavaCryptMain.java
  * Package: javacrypt
  * Author: Erik Skopp
  * Created: 10.06.2018
@@ -13,7 +13,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * The main class for the MyCrypt program.
+ * The main class for the JavaCrypt program.
  * This class serves as the entry point and controls the execution of various cryptography functions.
  * The program supports key pair generation, encryption, decryption, and file copying.
  * <p>
@@ -23,7 +23,7 @@ import java.util.List;
  * -decrypt [privkeyfile] [ifile] [ofile]: Decrypts the input file using the private key and saves the result to the output file.
  * -copy [ifile] [ofile]: Copies the input file to the output file (without encryption).
  */
-public class MyCryptMain {
+public class JavaCryptMain {
 
     private static final String PROG_NAME = "JavaCrypt";
 

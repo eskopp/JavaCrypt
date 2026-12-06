@@ -38,13 +38,13 @@ class MainTest {
 
     @Test
     void noArgumentsPrintsUsageAndFails() throws Exception {
-        assertEquals(1, MyCryptMain.execute(new String[0]));
+        assertEquals(1, JavaCryptMain.execute(new String[0]));
         assertTrue(errText().contains("Usage:"));
     }
 
     @Test
     void unknownCommandPrintsUsageAndFails() throws Exception {
-        assertEquals(1, MyCryptMain.execute(new String[]{"-bogus"}));
+        assertEquals(1, JavaCryptMain.execute(new String[]{"-bogus"}));
         assertTrue(errText().contains("Usage:"));
     }
 
@@ -52,7 +52,7 @@ class MainTest {
     void failingCommandPrintsErrorAndReturnsTwo() throws Exception {
         String missing = dir.resolve("missing").toString();
 
-        assertEquals(2, MyCryptMain.execute(new String[]{"-copy", missing, dir.resolve("out").toString()}));
+        assertEquals(2, JavaCryptMain.execute(new String[]{"-copy", missing, dir.resolve("out").toString()}));
         assertTrue(errText().contains("Error:"));
     }
 
@@ -67,9 +67,9 @@ class MainTest {
             .getBytes(StandardCharsets.UTF_8);
         Files.write(in, plain);
 
-        assertEquals(0, MyCryptMain.execute(new String[]{"-genkeys", priv.toString(), pub.toString()}));
-        assertEquals(0, MyCryptMain.execute(new String[]{"-encrypt", pub.toString(), in.toString(), enc.toString()}));
-        assertEquals(0, MyCryptMain.execute(new String[]{"-decrypt", priv.toString(), enc.toString(), dec.toString()}));
+        assertEquals(0, JavaCryptMain.execute(new String[]{"-genkeys", priv.toString(), pub.toString()}));
+        assertEquals(0, JavaCryptMain.execute(new String[]{"-encrypt", pub.toString(), in.toString(), enc.toString()}));
+        assertEquals(0, JavaCryptMain.execute(new String[]{"-decrypt", priv.toString(), enc.toString(), dec.toString()}));
 
         assertArrayEquals(plain, Files.readAllBytes(dec));
     }
@@ -80,7 +80,7 @@ class MainTest {
         Path out = dir.resolve("out.txt");
         Files.write(in, new byte[]{1, 2, 3});
 
-        assertEquals(0, MyCryptMain.execute(new String[]{"-copy", in.toString(), out.toString()}));
+        assertEquals(0, JavaCryptMain.execute(new String[]{"-copy", in.toString(), out.toString()}));
 
         assertArrayEquals(new byte[]{1, 2, 3}, Files.readAllBytes(out));
     }
