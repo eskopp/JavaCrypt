@@ -1,20 +1,20 @@
 name: Bug report
-description: Report a bug or issue in the project.
+description: Something does not work as described.
 labels: ['bug']
 body:
   - type: markdown
     attributes:
       value: |
-        <b>Thank you for reporting an issue. </b>
+        Thank you for reporting a bug.
+
+        **Never paste or attach key files** (such as `priv.key`) or private data. If a file is needed to reproduce the problem, create a new key pair for the test.
   - type: textarea
-    id: steps
+    id: command
     attributes:
-      label: Steps to reproduce the bug
-      description: Provide precise step-by-step instructions on how to reproduce the bug.
-      placeholder: |
-        1. Go to ...
-        2. Click on ...
-        3. ...
+      label: Command you ran
+      description: The exact command line, with the arguments you used.
+      render: shell
+      placeholder: java -jar JavaCrypt.jar -encrypt pub.key file.txt file.enc
     validations:
       required: true
   - type: textarea
@@ -27,26 +27,37 @@ body:
     id: outcome
     attributes:
       label: What happened instead?
+      description: Include the full output and the exit code (`echo $?`, or `echo %ERRORLEVEL%` on Windows).
+      render: shell
     validations:
       required: true
   - type: input
+    id: version
+    attributes:
+      label: JavaCrypt version
+      description: The release you downloaded, or the commit if you built it yourself.
+      placeholder: v2.0.1
+    validations:
+      required: true
+  - type: input
+    id: java
+    attributes:
+      label: Java version
+      description: The output of `java --version`, first line.
+      placeholder: openjdk 21.0.5 2024-10-15
+    validations:
+      required: true
+  - type: input
+    id: os
     attributes:
       label: Operating system
-      description: Specify the operating system you are using when encountering the bug (e.g., Windows 11).
-    validations:
-      required: true
-  - type: input
-    attributes:
-      label: Java  version (or alternate access method)
-      description: Specify the Java and version you are using (java --version). Otherwise, specify your access method (such as API).
+      placeholder: Windows 11, Debian 13, macOS 15
     validations:
       required: true
   - type: textarea
+    id: additional
     attributes:
       label: Additional information
-      description: |
-        Provide any additional information that will provide more context for the issue you are encountering.
-        Screenshots can be added by clicking this area and then pasting or dragging them in.
+      description: Anything else that helps, for example the size of the file you processed.
     validations:
       required: false
-  
