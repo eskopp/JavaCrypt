@@ -1,6 +1,7 @@
 name: Question
 description: Ask how something works.
 labels: ['question']
+assignees: ['eskopp']
 body:
   - type: textarea
     id: question
