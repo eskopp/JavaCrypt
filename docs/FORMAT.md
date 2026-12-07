@@ -45,8 +45,9 @@ A reader finds the last chunk by looking for the end of the file after the chunk
 
 - **Truncation, extension and reordering are detected.** Cutting the file at a chunk border makes the new final chunk fail, because it was written as not last. Data appended after the end makes the old final chunk fail for the same reason. Moving chunks changes their index in the nonce.
 - **Header changes are detected.** The header is authenticated with every chunk.
-- **Nothing is released before the check.** The decrypted data is written to a temporary file next to the target. It is moved into place only after the last chunk was checked successfully, and removed on any error.
+- **Nothing is released before the check.** The decrypted data is written to a temporary file next to the target. It is moved into place only after the last chunk was checked successfully, and removed on any error. The temporary file is created so that only its owner can read it, where the system supports that (permissions `600` on Linux and macOS, on Windows the permissions of the directory apply).
 - **Large files work.** Memory use is one chunk. The index has 32 bits, so a file can have at most 2^32 chunks and a writer stops with an error before it would exceed that.
+- **The limits of GCM are kept.** SP 800-38D of NIST limits one AES-GCM message to 2^39 - 256 bits (about 64 GiB) and the number of messages per key to 2^32 if the nonces are random. A chunk is at most 1 MiB, far below the first limit. A file has at most 2^32 chunks, so even the stricter rule for random nonces holds, and a new key is made for every file. The largest file is 2^32 chunks of 64 KiB, which is 256 TiB.
 
 ## What this does not give
 
@@ -57,7 +58,7 @@ A reader finds the last chunk by looking for the end of the file after the chunk
 
 ## Keys
 
-- **Private key:** PEM with the label `PRIVATE KEY`, content PKCS#8 (RFC 5958), not encrypted.
+- **Private key:** PEM with the label `PRIVATE KEY`, content PKCS#8 (RFC 5958), not encrypted. JavaCrypt creates the file so that only its owner can read it, where the system supports that (permissions `600` on Linux and macOS). On Windows the permissions of the directory apply, so the file should be put in a protected place.
 - **Public key:** PEM with the label `PUBLIC KEY`, content X.509 SubjectPublicKeyInfo (RFC 5280).
 - PEM follows RFC 7468 with Base64 lines of 64 characters. `openssl` can read both files.
 - The key algorithm is RSA. JavaCrypt generates 3072 bit keys. A writer refuses to encrypt for a key shorter than 3072 bits.
@@ -68,10 +69,11 @@ A reader checks the header before it reads data and reports a clear error withou
 
 - Wrong magic: the file is not a JavaCrypt file.
 - A format version it does not know: the file was written by a newer JavaCrypt, and the error names the version.
-- A chunk size below 1 or above 1048576, or a wrapped key length above 1024: the header is invalid. This keeps a damaged header from allocating a huge buffer.
+- A chunk size below 1 or above 1048576, or a wrapped key length of 0 or above 1024: the header is invalid. This keeps a damaged header from allocating a huge buffer.
+- A wrapped key length that is not the length of the modulus of the private key: the key does not match the file, or the file is damaged. The length of a wrapped key is always the length of the RSA modulus.
 - A file that ends inside the header, or inside a chunk shorter than a tag: the file is truncated.
 - A chunk whose tag does not match: the file is damaged or the key is wrong. These two cases cannot be told apart.
-- A wrapped key that cannot be decrypted: the private key does not belong to the file.
+- A wrapped key that cannot be decrypted: the key does not match the file, or the file is damaged. These two cases cannot be told apart either.
 
 ## Compatibility
 
