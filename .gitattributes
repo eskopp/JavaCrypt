@@ -1,41 +1,8 @@
-# Force LF line endings for normal text files
+# LF in the repository and in every checkout
 * text=auto eol=lf
 
-# Windows batch scripts need CRLF
-*.cmd text eol=crlf
-*.bat text eol=crlf
+# The Windows wrapper script ships with CRLF from Maven; keep it exactly as delivered
+*.cmd -text
 
-# Binary files: leave untouched, no EOL conversion, no diff
-*.png binary
-*.jpg binary
-*.jpeg binary
-*.gif binary
-*.ico binary
-*.webp binary
-*.bmp binary
-*.tiff binary
-*.svg binary
-*.pdf binary
-*.zip binary
-*.gz binary
-*.tar binary
-*.7z binary
-*.rar binary
 *.jar binary
 *.class binary
-*.exe binary
-*.dll binary
-*.so binary
-*.dylib binary
-*.ttf binary
-*.otf binary
-*.woff binary
-*.woff2 binary
-*.eot binary
-*.mp3 binary
-*.mp4 binary
-*.mov binary
-*.avi binary
-*.mkv binary
-*.wav binary
-*.flac binary
