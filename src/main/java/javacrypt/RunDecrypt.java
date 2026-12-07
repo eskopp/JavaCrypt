@@ -53,7 +53,7 @@ public class RunDecrypt extends RunnableBase {
         PrivateKey privateKey = readKey(privateKeyFile, PrivateKey.class);
         size = encryptDecryptFile(privateKey, inputFile, outputFile);
 
-        System.out.println("Decrypted " + inputFile + " -> " + outputFile
+        System.out.println(Ansi.green("Decrypted") + " " + inputFile + " -> " + outputFile
             + " (" + size + " bytes in, " + outputFile.length() + " bytes out)");
     }
 

@@ -44,6 +44,6 @@ public class RunCopy extends RunnableBase {
         }
 
         size = encryptDecryptFile(null, inputFile, outputFile);
-        System.out.println("Copied " + inputFile + " -> " + outputFile + " (" + size + " bytes)");
+        System.out.println(Ansi.green("Copied") + " " + inputFile + " -> " + outputFile + " (" + size + " bytes)");
     }
 }

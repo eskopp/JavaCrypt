@@ -29,29 +29,31 @@ public class JavaCryptMain {
 
     private static String helpText() {
         int width = COMMANDS.stream().mapToInt(c -> (c.name() + " " + c.arguments()).length()).max().getAsInt();
-        String row = "  %-" + width + "s  %s%n";
         StringBuilder text = new StringBuilder();
 
-        text.append("JavaCrypt - encrypts files with RSA. A demo, not a secure tool.\n\n");
-        text.append("Usage:\n  ").append(JAR).append(" <command> [arguments]\n\n");
+        text.append(Ansi.bold("JavaCrypt")).append(" - encrypts files with RSA. A demo, not a secure tool.\n\n");
+        text.append(Ansi.bold("Usage:")).append("\n  ").append(JAR).append(" <command> [arguments]\n\n");
 
-        text.append("Commands:\n");
+        text.append(Ansi.bold("Commands:")).append("\n");
         for (Command c : COMMANDS) {
-            text.append(String.format(row, c.name() + " " + c.arguments(), c.description()));
+            int padding = width - (c.name() + " " + c.arguments()).length();
+            text.append("  ").append(Ansi.cyan(c.name())).append(" ").append(c.arguments())
+                .append(" ".repeat(padding)).append("  ").append(c.description()).append("\n");
         }
-        text.append(String.format(row, "-h, --help", "Show this help"));
+        text.append("  ").append(Ansi.cyan("-h, --help")).append(" ".repeat(width - "-h, --help".length()))
+            .append("  Show this help\n");
 
-        text.append("\nArguments you leave out fall back to these file names:\n");
+        text.append("\n").append(Ansi.bold("Arguments you leave out fall back to these file names:")).append("\n");
         for (Command c : COMMANDS) {
-            text.append(String.format("  %-9s %s%n", c.name(), c.defaults()));
+            text.append("  ").append(Ansi.cyan(String.format("%-9s", c.name()))).append(" ").append(c.defaults()).append("\n");
         }
 
-        text.append("\nExample:\n");
+        text.append("\n").append(Ansi.bold("Example:")).append("\n");
         text.append("  ").append(JAR).append(" -genkeys priv.key pub.key\n");
         text.append("  ").append(JAR).append(" -encrypt pub.key secret.txt secret.enc\n");
         text.append("  ").append(JAR).append(" -decrypt priv.key secret.enc secret.txt\n");
 
-        text.append("\nExit codes: 0 success, 1 wrong usage, 2 the command failed.");
+        text.append("\n").append(Ansi.bold("Exit codes:")).append(" 0 success, 1 wrong usage, 2 the command failed.");
         return text.toString();
     }
 
@@ -74,7 +76,7 @@ public class JavaCryptMain {
 
         if (args.length == 0 || !factory.containsKey(args[0])) {
             if (args.length > 0) {
-                System.err.println("Error: unknown command '" + args[0] + "'\n");
+                System.err.println(Ansi.red("Error:") + " unknown command '" + args[0] + "'\n");
             }
             System.err.println(helpText());
             return 1;
@@ -86,7 +88,7 @@ public class JavaCryptMain {
         try {
             command.run(commandArgs);
         } catch (Exception e) {
-            System.err.println("Error: " + (e.getMessage() != null ? e.getMessage() : e));
+            System.err.println(Ansi.red("Error:") + " " + (e.getMessage() != null ? e.getMessage() : e));
             return 2;
         }
 

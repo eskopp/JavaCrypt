@@ -41,6 +41,8 @@ java -jar target/JavaCrypt.jar -h
 
 `-h` (or `--help`) prints all commands with their default file names and an example.
 
+The output is coloured in a terminal. Set the `NO_COLOR` environment variable to turn the colours off. They are never used when the output is redirected to a file or a pipe.
+
 The exit code is `0` on success, `1` for wrong usage and `2` if a command failed. On failure an error message is printed to stderr and no partial output file is left behind.
 
 ### Generate Keys

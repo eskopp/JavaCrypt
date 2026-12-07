@@ -34,8 +34,8 @@ public class RunGenKeys extends RunnableBase {
         writeKeyToFile(keyPair.getPrivate(), privateKeyFile);
         writeKeyToFile(keyPair.getPublic(), publicKeyFile);
 
-        System.out.println("Generated a " + KEY_LENGTH + "-bit RSA key pair.");
-        System.out.println("  Private key: " + privateKeyFile.getCanonicalPath() + "  (keep this secret)");
+        System.out.println(Ansi.green("Generated") + " a " + KEY_LENGTH + "-bit RSA key pair.");
+        System.out.println("  Private key: " + privateKeyFile.getCanonicalPath() + "  " + Ansi.yellow("(keep this secret)"));
         System.out.println("  Public key:  " + publicKeyFile.getCanonicalPath());
     }
 
