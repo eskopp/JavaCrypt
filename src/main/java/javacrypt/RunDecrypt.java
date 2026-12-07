@@ -28,8 +28,6 @@ public class RunDecrypt extends RunnableBase {
     @Override
     public void run(List<String> args) throws Exception {
         int size = 0;
-        System.out.println("RunDecrypt");
-
         File privateKeyFile = null;
         File inputFile = null;
         File outputFile = null;
@@ -52,10 +50,11 @@ public class RunDecrypt extends RunnableBase {
             outputFile = new File(DEFAULT_OFILE);
         }
 
-        PrivateKey privateKey = (PrivateKey) getKeyObjectFromFile(privateKeyFile);
+        PrivateKey privateKey = readKey(privateKeyFile, PrivateKey.class);
         size = encryptDecryptFile(privateKey, inputFile, outputFile);
 
-        System.out.println("Number of bytes transferred: " + size);
+        System.out.println("Decrypted " + inputFile + " -> " + outputFile
+            + " (" + size + " bytes in, " + outputFile.length() + " bytes out)");
     }
 
     @Override

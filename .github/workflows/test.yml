@@ -71,6 +71,7 @@ jobs:
         }
 
         expect_exit 1 java -jar "$jar"
+        expect_exit 0 java -jar "$jar" -h
 
         java -jar "$jar" -genkeys "$dir/priv.key" "$dir/pub.key"
         echo "Dear readers, today's weather is best described as a blend of unpleasant dampness and ominous clouds." > "$dir/plain.txt"

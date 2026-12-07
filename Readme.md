@@ -36,7 +36,10 @@ java -jar target/JavaCrypt.jar -genkeys [priv_keyfile] [pub_keyfile]
 java -jar target/JavaCrypt.jar -encrypt [pub_keyfile] [ifile] [ofile]
 java -jar target/JavaCrypt.jar -decrypt [priv_keyfile] [ifile] [ofile]
 java -jar target/JavaCrypt.jar -copy [ifile] [ofile]
+java -jar target/JavaCrypt.jar -h
 ```
+
+`-h` (or `--help`) prints all commands with their default file names and an example.
 
 The exit code is `0` on success, `1` for wrong usage and `2` if a command failed. On failure an error message is printed to stderr and no partial output file is left behind.
 
@@ -81,16 +84,17 @@ An end-to-end walkthrough, from a fresh clone to a verified encrypt/decrypt roun
 ./mvnw package
 
 java -jar target/JavaCrypt.jar -genkeys priv.key pub.key
-# Private key file: priv.key
-# Public key file:  pub.key
+# Generated a 1024-bit RSA key pair.
+#   Private key: /path/to/priv.key  (keep this secret)
+#   Public key:  /path/to/pub.key
 
 echo "Hello World" > test.txt
 
 java -jar target/JavaCrypt.jar -encrypt pub.key test.txt test_encrypt.txt
-# Number of bytes transferred: 128
+# Encrypted test.txt -> test_encrypt.txt (12 bytes in, 128 bytes out)
 
 java -jar target/JavaCrypt.jar -decrypt priv.key test_encrypt.txt test_decrypt.txt
-# Number of bytes transferred: 128
+# Decrypted test_encrypt.txt -> test_decrypt.txt (128 bytes in, 12 bytes out)
 
 cat test_decrypt.txt
 # Hello World

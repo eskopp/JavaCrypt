@@ -31,8 +31,6 @@ public class RunCopy extends RunnableBase {
         File inputFile;
         File outputFile;
 
-        System.out.println("RunCopy");
-
         if (!args.isEmpty()) {
             inputFile = new File(args.get(0));
         } else {
@@ -46,6 +44,6 @@ public class RunCopy extends RunnableBase {
         }
 
         size = encryptDecryptFile(null, inputFile, outputFile);
-        System.out.println("Number of bytes transferred: " + size);
+        System.out.println("Copied " + inputFile + " -> " + outputFile + " (" + size + " bytes)");
     }
 }

@@ -39,8 +39,6 @@ public class RunEncrypt extends RunnableBase {
 
     @Override
     public void run(List<String> args) throws Exception {
-        System.out.println("RunEncrypt");
-
         int size = 0;
 
         File publicKeyFile = null;
@@ -65,9 +63,10 @@ public class RunEncrypt extends RunnableBase {
             outputFile = new File(DEFAULT_OFILE);
         }
 
-        PublicKey pubKey = (PublicKey) getKeyObjectFromFile(publicKeyFile);
+        PublicKey pubKey = readKey(publicKeyFile, PublicKey.class);
         size = encryptDecryptFile(pubKey, inputFile, outputFile);
 
-        System.out.println("Number of bytes transferred: " + size);
+        System.out.println("Encrypted " + inputFile + " -> " + outputFile
+            + " (" + size + " bytes in, " + outputFile.length() + " bytes out)");
     }
 }
