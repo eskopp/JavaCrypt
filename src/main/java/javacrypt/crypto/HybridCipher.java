@@ -34,7 +34,7 @@ public final class HybridCipher {
     public static final int MIN_RSA_BITS = 3072;
 
     private static final byte[] MAGIC = "JCRYPT".getBytes(StandardCharsets.US_ASCII);
-    private static final int FORMAT_VERSION = 1;
+    public static final int FORMAT_VERSION = 1;
     private static final int MAX_CHUNK_SIZE = 1048576;
     private static final int MAX_WRAPPED_KEY_BYTES = 1024;
     private static final int NONCE_PREFIX_BYTES = 7;

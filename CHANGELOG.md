@@ -4,6 +4,12 @@ All notable changes to JavaCrypt are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- `--version` prints the version of the program and of the file format.
+- A progress display for files of 8 MiB and more, in a terminal only and on stderr.
+- `-f` and `--force` replace an existing output file, see below.
+
 ### Changed
 
 - **Breaking:** files are encrypted in a new format. A random AES-256 key per file is wrapped with RSA-OAEP (SHA-256) and the data is encrypted in chunks with AES-256-GCM, see `docs/FORMAT.md`. Truncated, extended, reordered or changed files are detected, and a failed decryption leaves no output file. Files and keys of version 2.x are not supported, use version 2.1.0 for them.
