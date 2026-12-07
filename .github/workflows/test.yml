@@ -51,6 +51,14 @@ jobs:
         name: jacoco-report
         path: target/site/jacoco
 
+    - name: Upload coverage to Codecov
+      if: matrix.os == 'ubuntu-latest' && matrix.java == 21
+      uses: codecov/codecov-action@v7.1.1
+      with:
+        token: ${{ secrets.CODECOV_TOKEN }}
+        files: target/site/jacoco/jacoco.xml
+        disable_search: true
+
     - name: Smoke test the jar
       run: |
         jar=target/JavaCrypt.jar
@@ -84,45 +92,3 @@ jobs:
           echo "A failed copy must not leave an output file"
           exit 1
         fi
-
-  coverage-badge:
-    needs: build
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: write
-
-    steps:
-    - name: Download coverage report
-      uses: actions/download-artifact@v8
-      with:
-        name: jacoco-report
-        path: jacoco
-
-    - name: Publish coverage badge
-      env:
-        GH_TOKEN: ${{ github.token }}
-      run: |
-        set -- $(awk -F, 'NR > 1 { missed += $4; covered += $5 } END { print missed, covered }' jacoco/jacoco.csv)
-        percent=$(( 100 * $2 / ($1 + $2) ))
-
-        if   [ "$percent" -ge 90 ]; then color=brightgreen
-        elif [ "$percent" -ge 80 ]; then color=green
-        elif [ "$percent" -ge 70 ]; then color=yellowgreen
-        elif [ "$percent" -ge 60 ]; then color=yellow
-        elif [ "$percent" -ge 50 ]; then color=orange
-        else color=red
-        fi
-
-        mkdir badge
-        cd badge
-        printf '{"schemaVersion":1,"label":"coverage","message":"%s%%","color":"%s"}\n' "$percent" "$color" > coverage.json
-
-        git init -q
-        git config user.name "github-actions[bot]"
-        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        git checkout -q -b badges
-        git add coverage.json
-        git commit -q -m "Update coverage badge to ${percent}%"
-        git push --force "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" badges
