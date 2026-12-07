@@ -6,3 +6,6 @@
 
 *.jar binary
 *.class binary
+
+# example files for the format compatibility tests must stay byte for byte as they are
+src/test/resources/compat/** -text

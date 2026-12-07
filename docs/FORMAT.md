@@ -81,6 +81,6 @@ Every later version of JavaCrypt must be able to decrypt files of all earlier fo
 
 - The reader for a format version is never removed, only added.
 - A writer always writes the newest format.
-- The repository keeps one encrypted example file per format version, together with a key made only for tests, and the tests decrypt all of them. A change that breaks an old format fails the build.
+- The repository keeps encrypted example files for every format version, together with a key made only for tests, in `src/test/resources/compat`, and the tests decrypt all of them. A change that breaks an old format fails the build, and so does raising the format version without adding example files for it.
 
 Versions before 3.0 of the program used a different, unauthenticated format with serialized Java keys. It is not supported, because no such files are in use.
