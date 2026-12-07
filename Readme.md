@@ -32,6 +32,26 @@ mvnw.cmd package    # Windows
 
 This produces `target/JavaCrypt.jar`.
 
+### Build without Maven
+
+The JDK alone is enough, because the program has no dependencies. Maven is only needed for the tests.
+
+```bash
+# Linux / Mac
+mkdir out
+javac -d out $(find src/main/java -name '*.java')
+jar --create --file JavaCrypt.jar --main-class javacrypt.JavaCryptMain -C out .
+```
+
+```powershell
+# Windows (PowerShell)
+mkdir out
+javac -d out (Get-ChildItem -Path src\main\java -Recurse -Filter *.java).FullName
+jar --create --file JavaCrypt.jar --main-class javacrypt.JavaCryptMain -C out .
+```
+
+This produces `JavaCrypt.jar` in the project folder. Use it like the Maven build, with `java -jar JavaCrypt.jar` instead of `java -jar target/JavaCrypt.jar`.
+
 ## Usage
 
 ```
