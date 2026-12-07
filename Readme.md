@@ -6,7 +6,7 @@
 A small command-line tool for file encryption with AES-256-GCM and RSA-3072, decryption, key generation, and plain file copying.
 
 > [!NOTE]
-> JavaCrypt is my project for the seminar course (Seminarfach) of the Abitur. I wrote it in 2018 and finished it by 1 April 2018. I only put it on GitHub in November 2023, so the dates in the history are from then. [v1.0.4](https://github.com/eskopp/JavaCrypt/releases/tag/v1.0.4) (commit [`c9121e8`](https://github.com/eskopp/JavaCrypt/commit/c9121e8198add0c8276bff824c596c7627b6a32d), 19 November 2023) is the first release and the state of the project when I uploaded it. Everything after that is just bugfixes and small adjustments.
+> JavaCrypt is my project for the seminar course (Seminarfach) of the Abitur. I wrote it in 2018 and finished it by 1 April 2018. I only put it on GitHub in November 2023, so the dates in the history are from then. [v1.0.4](https://github.com/eskopp/JavaCrypt/releases/tag/v1.0.4) (commit [`c9121e8`](https://github.com/eskopp/JavaCrypt/commit/c9121e8198add0c8276bff824c596c7627b6a32d), 19 November 2023) is the first release and the state of the project when I uploaded it. Since then the program has been reworked step by step, and version 3.0.0 has a new encryption and file format, see the [changelog](CHANGELOG.md).
 
 > [!WARNING]
 > JavaCrypt is a demo, not a secure tool. It is a school project from 2018 and is not meant for production or for protecting real data. It uses AES-256-GCM and RSA from the Java standard library, but it has never been audited and the private key is not protected by a passphrase. I extend the project when I have time.

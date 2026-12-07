@@ -22,7 +22,7 @@ All numbers are unsigned and big-endian.
 | format version | 1 byte | `1` |
 | chunk size | 4 bytes | length of the plaintext of a full chunk in bytes, a writer uses 65536 |
 | wrapped key length | 2 bytes | length `L` of the next field |
-| wrapped key | `L` bytes | the AES key, encrypted with RSA-OAEP |
+| wrapped key | `L` bytes | the 32 bytes of the AES key, encrypted with RSA-OAEP, so the input of the RSA operation is exactly these 32 bytes |
 | nonce prefix | 7 bytes | random, new for every file |
 
 The wrapped key is RSA-OAEP with SHA-256 as hash and as MGF1 hash and an empty label. Its length equals the length of the RSA modulus, for example 384 bytes for a 3072 bit key.
@@ -34,7 +34,7 @@ The plaintext is split into chunks of the chunk size. Every chunk except the las
 Each chunk is encrypted with AES-256-GCM, a 128 bit tag and these inputs:
 
 - **key:** the AES key from the header.
-- **nonce, 12 bytes:** the nonce prefix, then the index of the chunk as 4 bytes (the first chunk has index 0), then one byte that is `1` for the last chunk and `0` for every other chunk.
+- **nonce, 12 bytes:** the nonce prefix, then the index of the chunk as 4 bytes, big-endian (the first chunk has index 0), then one byte that is `1` for the last chunk and `0` for every other chunk.
 - **associated data:** all bytes of the header, from the magic up to and including the nonce prefix.
 
 A stored chunk is the ciphertext followed by the 16 byte tag, so a full chunk takes the chunk size plus 16 bytes.
@@ -74,6 +74,10 @@ A reader checks the header before it reads data and reports a clear error withou
 - A file that ends inside the header, or inside a chunk shorter than a tag: the file is truncated.
 - A chunk whose tag does not match: the file is damaged or the key is wrong. These two cases cannot be told apart.
 - A wrapped key that cannot be decrypted: the key does not match the file, or the file is damaged. These two cases cannot be told apart either.
+
+## Example files for other implementations
+
+The folder `src/test/resources/compat/v1` holds files encrypted in this format together with the text each one must give, and the private key as PKCS#8 in Base64 without the PEM lines. They cover an empty file, a short text, a last chunk that is partial and a last chunk that is full. An implementation that decrypts all of them, and writes files that JavaCrypt decrypts, follows this specification. The files were also decrypted with a short program that uses only the JDK and the wording of this document, without any JavaCrypt class.
 
 ## Compatibility
 
