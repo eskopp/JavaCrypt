@@ -64,13 +64,15 @@ java -jar target/JavaCrypt.jar -h
 
 `-h` (or `--help`) prints all commands with their default file names and an example.
 
+An existing output file is not overwritten. Add `-f` (or `--force`) anywhere after the command to replace it. The input file is never overwritten, not even with `-f`.
+
 The output is coloured in a terminal. Set the `NO_COLOR` environment variable to turn the colours off. They are never used when the output is redirected to a file or a pipe.
 
 The exit code is `0` on success, `1` for wrong usage and `2` if a command failed. On failure an error message is printed to stderr and no partial output file is left behind.
 
 ### Generate Keys
 
-Generates a 3072-bit RSA key pair and writes it as PEM files, PKCS#8 for the private and X.509 for the public key, so other tools such as `openssl` can read them. On Linux and macOS the private key file can only be read by its owner. Existing files are not overwritten.
+Generates a 3072-bit RSA key pair and writes it as PEM files, PKCS#8 for the private and X.509 for the public key, so other tools such as `openssl` can read them. On Linux and macOS the private key file can only be read by its owner. Existing files are only replaced with `-f`.
 
 ```shell
 java -jar target/JavaCrypt.jar -genkeys priv.key pub.key

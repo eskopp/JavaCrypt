@@ -3,6 +3,7 @@ package javacrypt;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.NoSuchFileException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -12,7 +13,7 @@ public class JavaCryptMain {
 
     @FunctionalInterface
     private interface Action {
-        void run(List<String> args) throws Exception;
+        void run(List<String> args, boolean force) throws Exception;
     }
 
     private record Command(String name, String arguments, int maxArguments, String description, String defaults,
@@ -47,6 +48,10 @@ public class JavaCryptMain {
             text.append("  ").append(Ansi.cyan(c.name())).append(" ").append(c.arguments())
                 .append(" ".repeat(padding)).append("  ").append(c.description()).append("\n");
         }
+
+        text.append("\n").append(Ansi.bold("Options:")).append("\n");
+        text.append("  ").append(Ansi.cyan("-f, --force")).append(" ".repeat(width - "-f, --force".length()))
+            .append("  Overwrite existing files, the default is to stop\n");
         text.append("  ").append(Ansi.cyan("-h, --help")).append(" ".repeat(width - "-h, --help".length()))
             .append("  Show this help\n");
 
@@ -69,7 +74,7 @@ public class JavaCryptMain {
             return missing.getFile() + " does not exist";
         }
         if (e instanceof FileAlreadyExistsException existing) {
-            return existing.getFile() + " already exists";
+            return existing.getFile() + " already exists, use -f to overwrite it";
         }
         if (e instanceof AccessDeniedException denied) {
             return denied.getFile() + ": permission denied";
@@ -101,7 +106,8 @@ public class JavaCryptMain {
             return 1;
         }
 
-        List<String> commandArgs = Arrays.asList(args).subList(1, args.length);
+        List<String> commandArgs = new ArrayList<>(Arrays.asList(args).subList(1, args.length));
+        boolean force = commandArgs.removeIf(arg -> arg.equals("-f") || arg.equals("--force"));
         if (commandArgs.size() > command.maxArguments()) {
             System.err.println(Ansi.red("Error:") + " " + command.name() + " takes at most " + command.maxArguments()
                 + " arguments: " + command.name() + " " + command.arguments());
@@ -109,7 +115,7 @@ public class JavaCryptMain {
         }
 
         try {
-            command.action().run(commandArgs);
+            command.action().run(commandArgs, force);
         } catch (Exception e) {
             System.err.println(Ansi.red("Error:") + " " + describe(e));
             return 2;
