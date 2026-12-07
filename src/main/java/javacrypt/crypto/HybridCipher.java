@@ -32,6 +32,8 @@ import javax.crypto.spec.SecretKeySpec;
 public final class HybridCipher {
     public static final int DEFAULT_CHUNK_SIZE = 65536;
     public static final int MIN_RSA_BITS = 3072;
+    // the wrapped key is as long as the modulus, and a reader accepts at most 1024 bytes of it
+    public static final int MAX_RSA_BITS = 8192;
 
     private static final byte[] MAGIC = "JCRYPT".getBytes(StandardCharsets.US_ASCII);
     public static final int FORMAT_VERSION = 1;
@@ -55,8 +57,9 @@ public final class HybridCipher {
 
     static void encrypt(InputStream in, OutputStream out, PublicKey publicKey, int chunkSize)
             throws IOException, GeneralSecurityException {
-        if (!(publicKey instanceof RSAPublicKey rsaKey) || rsaKey.getModulus().bitLength() < MIN_RSA_BITS) {
-            throw new InvalidKeyException("An RSA key of at least " + MIN_RSA_BITS + " bits is needed");
+        if (!(publicKey instanceof RSAPublicKey rsaKey) || rsaKey.getModulus().bitLength() < MIN_RSA_BITS
+                || rsaKey.getModulus().bitLength() > MAX_RSA_BITS) {
+            throw new InvalidKeyException("An RSA key of " + MIN_RSA_BITS + " to " + MAX_RSA_BITS + " bits is needed");
         }
 
         byte[] aesKey = new byte[AES_KEY_BYTES];
@@ -142,6 +145,9 @@ public final class HybridCipher {
             }
             byte[] next = current.length == storedChunkSize ? in.readNBytes(storedChunkSize) : new byte[0];
             boolean last = next.length == 0;
+            if (last && index > 0 && current.length == TAG_BYTES) {
+                throw new InvalidFileException("The file is invalid (an empty last chunk after other chunks)");
+            }
             try {
                 out.write(runChunk(gcm, Cipher.DECRYPT_MODE, key, noncePrefix, index, last, header, current));
             } catch (AEADBadTagException e) {
@@ -187,11 +193,14 @@ public final class HybridCipher {
         return field;
     }
 
+    static byte[] nonce(byte[] noncePrefix, long index, boolean last) {
+        return ByteBuffer.allocate(NONCE_PREFIX_BYTES + 4 + 1)
+            .put(noncePrefix).putInt((int) index).put((byte) (last ? 1 : 0)).array();
+    }
+
     private static byte[] runChunk(Cipher gcm, int mode, SecretKeySpec key, byte[] noncePrefix, long index,
             boolean last, byte[] header, byte[] data) throws GeneralSecurityException {
-        byte[] nonce = ByteBuffer.allocate(NONCE_PREFIX_BYTES + 4 + 1)
-            .put(noncePrefix).putInt((int) index).put((byte) (last ? 1 : 0)).array();
-        gcm.init(mode, key, new GCMParameterSpec(TAG_BYTES * 8, nonce));
+        gcm.init(mode, key, new GCMParameterSpec(TAG_BYTES * 8, nonce(noncePrefix, index, last)));
         gcm.updateAAD(header);
         return gcm.doFinal(data);
     }
