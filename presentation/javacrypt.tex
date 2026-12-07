@@ -3,6 +3,8 @@
 \documentclass[aspectratio=169]{beamer}
 \usepackage[english]{babel}
 \usepackage[utf8]{inputenc}
+\usepackage{array}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 
 \title{JavaCrypt}
 \subtitle{File encryption in plain Java, step by step}
@@ -12,7 +14,7 @@
 \def\footercontent{\insertsection\ \textbar\ \insertauthor\ \textbar\ JavaCrypt 3.0}
 
 \usetheme{TUIl}
-\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, decorations.pathreplacing}
+\usetikzlibrary{shapes.geometric, shapes.multipart, arrows.meta, positioning, calc, decorations.pathreplacing}
 
 % Title page: a band over the lower part, and above it the first bytes of a real encrypted file as decoration
 \newcommand{\hx}[1]{\textcolor{TUIl-blue!55}{#1}}
@@ -56,6 +58,13 @@
   key/.style={flow, draw=TUIl-orange, fill=TUIl-orange!15},
   arr/.style={-{Stealth[length=2mm]}, thick, TUIl-blue},
   lab/.style={font=\tiny, inner sep=1.5pt}
+}
+
+\tikzset{
+  cls/.style={rectangle split, rectangle split parts=2, draw=#1, fill=#1!6, rectangle split part fill={#1!25, #1!6},
+              text width=3.2cm, font=\tiny, inner sep=2.2pt, align=left},
+  cls/.default=TUIl-blue,
+  uses/.style={dashed, thick, -{Latex[open, length=2mm]}, TUIl-blue!80}
 }
 
 \setbeamercolor{block title alerted}{fg=white,bg=TUIl-orange}
@@ -110,6 +119,112 @@ $ java -jar JavaCrypt.jar -copy report.txt backup.txt
   Exit code 0 means success, 1 wrong usage, 2 the command failed.
 \end{frame}
 
+\section{Why AES and RSA}
+
+\frame{
+  \frametitle{Two kinds of ciphers}
+  \framesubtitle{One key for both sides, or a pair of keys}
+  \small
+  \begin{tabular}{@{}L{2.6cm}L{5.6cm}L{5.6cm}@{}}
+    & \textbf{AES (symmetric)} & \textbf{RSA (asymmetric)} \\[1mm]
+    \hline\\[-2mm]
+    Keys & one secret key, the same for encrypting and decrypting & a pair: the public key encrypts, the private key decrypts \\[1.5mm]
+    Speed & very fast, often with help from the processor & much slower, by orders of magnitude \\[1.5mm]
+    Data & any amount, in blocks of 16 bytes & only a little, less than the size of the key \\[1.5mm]
+    Problem & how does the other side get the key? & the public key can be handed out freely \\[1.5mm]
+    In JavaCrypt & encrypts the file & protects the AES key \\
+  \end{tabular}
+}
+
+\frame{
+  \frametitle{Why both together?}
+  \framesubtitle{Each one makes up for what the other lacks}
+  \begin{columns}[T]
+    \begin{column}{.5\textwidth}
+      \begin{block}{AES alone}
+        \small
+        Fast and strong, but sender and receiver must already share a secret key
+      \end{block}
+      \begin{block}{RSA alone}
+        \small
+        Solves the key problem, but is slow and takes little data: 318 bytes at most with a 3072 bit key and OAEP
+      \end{block}
+    \end{column}
+    \begin{column}{.46\textwidth}
+      \begin{alertblock}{Version 2 used RSA alone}
+        \small
+        100 byte blocks with a 1024 bit key (117 bytes was the limit), all of them slow, and nothing checked the result
+      \end{alertblock}
+      \begin{block}{Version 3 uses both}
+        \small
+        AES-GCM for the data, RSA only for the 32 byte key
+      \end{block}
+    \end{column}
+  \end{columns}
+}
+
+\section{Math basics}
+
+\frame{
+  \frametitle{Calculating with remainders}
+  \framesubtitle{The idea behind RSA}
+  \begin{columns}[T]
+    \begin{column}{.5\textwidth}
+      \begin{itemize}\small
+        \item Like a clock: after 12 it starts again, so $10+5 = 15 \equiv 3 \pmod{12}$
+        \item $a \bmod n$ is the remainder of $a$ divided by $n$
+        \item Some numbers have an inverse: $7 \cdot 8 = 56 = 5\cdot 11 + 1$, so $7\cdot 8 \equiv 1 \pmod{11}$
+      \end{itemize}
+    \end{column}
+    \begin{column}{.46\textwidth}
+      \begin{block}{Easy one way, hard the other}
+        \small
+        A power such as $m^e \bmod n$ is quick to compute, even for huge numbers. Going back from the result to $m$ is practically impossible, unless you know a secret.
+      \end{block}
+    \end{column}
+  \end{columns}
+}
+
+\frame{
+  \frametitle{RSA with small numbers}
+  \framesubtitle{The textbook example: the same steps as for a real key}
+  \small
+  \begin{tabular}{@{}L{0.5cm}L{6.0cm}L{7.4cm}@{}}
+    1 & Choose two primes & $p = 61$, $q = 53$ \\[1mm]
+    2 & Public modulus and its helper value & $n = p\cdot q = 3233$, $\varphi(n) = (p-1)(q-1) = 3120$ \\[1mm]
+    3 & Public exponent & $e = 17$ (real keys use 65\,537) \\[1mm]
+    4 & Secret exponent: $e\cdot d \equiv 1 \pmod{\varphi(n)}$ & $d = 2753$, because $17\cdot 2753 = 15\cdot 3120 + 1$ \\[1mm]
+    5 & Encrypt the message $m = 65$ & $c = m^e \bmod n = 65^{17} \bmod 3233 = 2790$ \\[1mm]
+    6 & Decrypt & $m = c^d \bmod n = 2790^{2753} \bmod 3233 = 65$ \\
+  \end{tabular}
+  \par\vspace{2mm}
+  \footnotesize The public key is $(n, e)$, the private key is $d$. Security rests on the fact that nobody can split $n$ back into $p$ and $q$ in reasonable time. A real $n$ has 3072 bits, about 925 digits, and the message is padded first (OAEP).
+}
+
+\frame{
+  \frametitle{AES and GCM in a nutshell}
+  \framesubtitle{Mixing the bits, and a checksum that cannot be forged}
+  \begin{columns}[T]
+    \begin{column}{.46\textwidth}
+      \textbf{AES-256}
+      \begin{itemize}\small
+        \item Works on blocks of 16 bytes with a 256 bit key
+        \item 14 rounds, each of four steps: replace the bytes, shift the rows, mix the columns, add a part of the key
+      \end{itemize}
+    \end{column}
+    \begin{column}{.5\textwidth}
+      \textbf{GCM mode}
+      \begin{itemize}\small
+        \item Encrypts a counter and combines it with the data (XOR), so any length works
+        \item Adds a 16 byte \textbf{tag} over the data and the header
+        \item The tag only matches if nothing changed. Never reuse a nonce with the same key
+      \end{itemize}
+    \end{column}
+  \end{columns}
+  \par\vspace{1mm}
+  \footnotesize JavaCrypt: a new key for every file, and the nonce is a random prefix, the chunk index and a last flag.
+}
+
 \section{Encryption}
 
 \frame{
@@ -135,7 +250,7 @@ $ java -jar JavaCrypt.jar -copy report.txt backup.txt
   \frametitle{What was wrong before}
   \framesubtitle{Versions up to 2.x compared with version 3}
   \small
-  \begin{tabular}{@{}p{2.7cm}p{5.5cm}p{5.5cm}@{}}
+  \begin{tabular}{@{}L{2.7cm}L{5.5cm}L{5.5cm}@{}}
     & \textbf{Up to version 2} & \textbf{Version 3} \\[1mm]
     \hline\\[-2mm]
     Cipher & every 100 byte block on its own with RSA & AES-256-GCM, only the key uses RSA \\[1.5mm]
@@ -221,7 +336,7 @@ $ java -jar JavaCrypt.jar -copy report.txt backup.txt
   \framesubtitle{Each case was tested, also byte by byte}
   \small
   \centering
-  \begin{tabular}{@{}p{7.4cm}p{6.4cm}@{}}
+  \begin{tabular}{@{}L{7.4cm}L{6.4cm}@{}}
     \textbf{What happens to the encrypted file} & \textbf{Result} \\[1mm]
     \hline\\[-2mm]
     One byte changed, anywhere in the file & rejected \\[0.6mm]
@@ -302,6 +417,35 @@ Encrypting 42%
   \end{tikzpicture}
   \par\vspace{3mm}
   \small The three lower packages do not use each other, so each can be read and tested alone.
+}
+
+\frame{
+  \frametitle{The classes}
+  \framesubtitle{A simple class diagram}
+  \centering
+  \resizebox{!}{4.9cm}{%
+  \begin{tikzpicture}[>=stealth]
+    \node[cls=TUIl-orange] (main) at (1.85,0) {\textbf{JavaCryptMain}\nodepart{second}+ main(args)\\ $\sim$ execute(args)};
+    \node[cls=TUIl-orange] (cmd) at (5.55,0) {\textbf{Commands}\nodepart{second}$\sim$ genKeys, encrypt\\ $\sim$ decrypt, copy};
+    \node[cls=TUIl-orange] (ansi) at (9.25,0) {\textbf{Ansi}\nodepart{second}$\sim$ bold, green, red\\ $\sim$ yellow, cyan};
+    \node[cls=TUIl-blue] (cipher) at (0,-2.4) {\textbf{HybridCipher}\nodepart{second}+ encrypt(in, out, key)\\ + decrypt(in, out, key)};
+    \node[cls=TUIl-green] (keys) at (3.7,-2.4) {\textbf{PemKeys}\nodepart{second}+ generate()\\ + readPublic, readPrivate\\ + writePublic, writePrivate};
+    \node[cls=TUIl-grey!70!black] (proc) at (7.4,-2.4) {\textbf{FileProcessor}\nodepart{second}+ process(source, target,\\ \hspace{3mm}overwrite, operation)};
+    \node[cls=TUIl-grey!70!black] (prog) at (11.1,-2.4) {\textbf{ProgressInputStream}\nodepart{second}{\itshape extends} FilterInputStream\\ + read()};
+    \node[cls=TUIl-blue] (exf) at (0,-4.5) {\textbf{InvalidFileException}\nodepart{second}{\itshape extends} IOException};
+    \node[cls=TUIl-green] (exk) at (3.7,-4.5) {\textbf{InvalidKeyFileException}\nodepart{second}{\itshape extends} IOException};
+    \draw[uses] (main) -- (cmd);
+    \draw[uses] (cmd) -- (ansi);
+    \draw[uses] (cmd.south) ++(-1.2,0) -- (cipher.north);
+    \draw[uses] (cmd.south) ++(-0.4,0) -- (keys.north);
+    \draw[uses] (cmd.south) ++(0.4,0) -- (proc.north);
+    \draw[uses] (cmd.south) ++(1.2,0) -- (prog.north);
+    \draw[uses] (cipher.south) -- (exf.north);
+    \draw[uses] (keys.south) -- (exk.north);
+  \end{tikzpicture}}
+  \par\vspace{1mm}
+  {\scriptsize Colours show the packages: orange \code{javacrypt}, blue \code{crypto}, green \code{keys}, grey \code{files}.
+  Dashed arrow: uses (the two exceptions are thrown by the class above them). $+$ public, $\sim$ visible in the package.\par}
 }
 
 \section{Quality}
