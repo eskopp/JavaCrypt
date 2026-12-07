@@ -25,6 +25,8 @@ hs_err_pid*
 /site/public/
 /site/resources/
 /site/.hugo_build.lock
+/site/static/slides/
+/site/static/pdf/
 /site/content/docs/*.md
 !/site/content/docs/_index.md
 

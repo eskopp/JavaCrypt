@@ -22,6 +22,7 @@ layout: hextra-home
 
 <div class="hx:mb-6">
 {{< hextra/hero-button text="Read the documentation" link="docs/" >}}
+{{< hextra/hero-button text="View the slides" link="slides/" style="background:transparent;color:inherit;border:1px solid currentColor;" >}}
 {{< hextra/hero-button text="Download" link="https://github.com/eskopp/JavaCrypt/releases/latest" style="background:transparent;color:inherit;border:1px solid currentColor;" >}}
 </div>
 
