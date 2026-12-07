@@ -60,6 +60,7 @@ java -jar target/JavaCrypt.jar -encrypt [pub_keyfile] [ifile] [ofile]
 java -jar target/JavaCrypt.jar -decrypt [priv_keyfile] [ifile] [ofile]
 java -jar target/JavaCrypt.jar -copy [ifile] [ofile]
 java -jar target/JavaCrypt.jar -h
+java -jar target/JavaCrypt.jar --version
 ```
 
 `-h` (or `--help`) prints all commands with their default file names and an example.
@@ -127,6 +128,28 @@ java -jar target/JavaCrypt.jar -decrypt priv.key test_encrypt.txt test_decrypt.t
 cat test_decrypt.txt
 # Hello World
 ```
+
+## How it works
+
+- A new random AES-256 key is made for every file and the file is encrypted with it in chunks of 64 KiB using AES-GCM. The AES key is then encrypted with your public RSA key, so only the private key can open the file.
+- Every chunk is authenticated together with its position and the header, so a file that is cut short, extended, reordered or changed is rejected. A failed decryption leaves no output file.
+- Keys are standard PEM files. Everything comes from the Java standard library and the program has no dependencies.
+
+The exact format is in [docs/FORMAT.md](docs/FORMAT.md) and the structure of the code in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md). The known limits are in [SECURITY.md](SECURITY.md).
+
+## Upgrading from version 2
+
+Version 3 uses a new file format and new keys, and it cannot read files or keys from version 2. If you have such files, decrypt them first with [version 2.1.0](https://github.com/eskopp/JavaCrypt/releases/tag/v2.1.0), then create new keys with version 3 and encrypt again. Two more things changed: an existing output file is no longer overwritten without `-f`, and a failed command exits with code 2 instead of 0. The [changelog](CHANGELOG.md) lists everything.
+
+From this version on, every later version will be able to decrypt files made with the formats before it.
+
+## Tests
+
+```bash
+./mvnw verify
+```
+
+This runs all tests and writes a coverage report to `target/site/jacoco`.
 
 ## License
 

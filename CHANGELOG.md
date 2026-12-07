@@ -9,6 +9,8 @@ All notable changes to JavaCrypt are listed here. The format follows [Keep a Cha
 - `--version` prints the version of the program and of the file format.
 - A progress display for files of 8 MiB and more, in a terminal only and on stderr.
 - `-f` and `--force` replace an existing output file, see below.
+- Documents for the file format (`docs/FORMAT.md`) and the structure of the code (`docs/ARCHITECTURE.md`), and notes on upgrading from version 2 in the README.
+- Tests that decrypt example files of every format version, so later versions keep reading older files.
 
 ### Changed
 
