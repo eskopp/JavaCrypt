@@ -66,7 +66,7 @@ public class RunEncrypt extends RunnableBase {
         PublicKey pubKey = readKey(publicKeyFile, PublicKey.class);
         size = encryptDecryptFile(pubKey, inputFile, outputFile);
 
-        System.out.println("Encrypted " + inputFile + " -> " + outputFile
+        System.out.println(Ansi.green("Encrypted") + " " + inputFile + " -> " + outputFile
             + " (" + size + " bytes in, " + outputFile.length() + " bytes out)");
     }
 }
