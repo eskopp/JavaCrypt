@@ -4,6 +4,8 @@ All notable changes to JavaCrypt are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-07
+
 ### Added
 
 - `-h` and `--help` print the commands, the default file names and an example. An unknown command is named in the error message.
@@ -61,7 +63,8 @@ The known limitations of the encryption itself are described in [SECURITY.md](SE
 
 First release on GitHub, the state of the project when it was uploaded, under the MIT license.
 
-[Unreleased]: https://github.com/eskopp/JavaCrypt/compare/v2.0.1...main
+[Unreleased]: https://github.com/eskopp/JavaCrypt/compare/v2.1.0...main
+[2.1.0]: https://github.com/eskopp/JavaCrypt/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/eskopp/JavaCrypt/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/eskopp/JavaCrypt/compare/v1.0.4...v2.0.0
 [1.0.4]: https://github.com/eskopp/JavaCrypt/releases/tag/v1.0.4
