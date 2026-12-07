@@ -3,6 +3,7 @@ package javacrypt;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.NoSuchFileException;
+import javacrypt.crypto.HybridCipher;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -54,6 +55,8 @@ public class JavaCryptMain {
             .append("  Overwrite existing files, the default is to stop\n");
         text.append("  ").append(Ansi.cyan("-h, --help")).append(" ".repeat(width - "-h, --help".length()))
             .append("  Show this help\n");
+        text.append("  ").append(Ansi.cyan("--version")).append(" ".repeat(width - "--version".length()))
+            .append("  Show the version\n");
 
         text.append("\n").append(Ansi.bold("Arguments you leave out fall back to these file names:")).append("\n");
         for (Command c : COMMANDS) {
@@ -67,6 +70,11 @@ public class JavaCryptMain {
 
         text.append("\n").append(Ansi.bold("Exit codes:")).append(" 0 success, 1 wrong usage, 2 the command failed.");
         return text.toString();
+    }
+
+    private static String versionText() {
+        String version = JavaCryptMain.class.getPackage().getImplementationVersion();
+        return "JavaCrypt " + (version != null ? version : "unknown") + " (file format " + HybridCipher.FORMAT_VERSION + ")";
     }
 
     private static String describe(Exception e) {
@@ -93,6 +101,11 @@ public class JavaCryptMain {
     static int execute(String[] args) {
         if (args.length > 0 && isHelp(args[0])) {
             System.out.println(helpText());
+            return 0;
+        }
+
+        if (args.length > 0 && args[0].equals("--version")) {
+            System.out.println(versionText());
             return 0;
         }
 

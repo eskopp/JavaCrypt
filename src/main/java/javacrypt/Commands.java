@@ -1,5 +1,6 @@
 package javacrypt;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Files;
@@ -10,6 +11,7 @@ import java.security.PublicKey;
 import java.util.List;
 import javacrypt.crypto.HybridCipher;
 import javacrypt.files.FileProcessor;
+import javacrypt.files.ProgressInputStream;
 import javacrypt.keys.PemKeys;
 
 /** The four commands. Each one runs with the arguments after the command name and prints one result line. */
@@ -23,7 +25,41 @@ final class Commands {
     static final String COPY_INPUT = "copy_inp.dat";
     static final String COPY_OUTPUT = "copy_outp.dat";
 
+    private static final long PROGRESS_MIN_BYTES = 8L * 1024 * 1024;
+
     private Commands() {
+    }
+
+    // shown on stderr and only in a terminal, so redirected output stays clean
+    private static boolean showsProgress(long size) {
+        return Ansi.terminal && size >= PROGRESS_MIN_BYTES;
+    }
+
+    private static InputStream withProgress(String label, long size, InputStream in) {
+        if (!showsProgress(size)) {
+            return in;
+        }
+        return new ProgressInputStream(in, size, percent -> {
+            System.err.print("\r" + label + " " + percent + "%");
+            System.err.flush();
+        });
+    }
+
+    private static void clearProgress(long size) {
+        if (showsProgress(size)) {
+            System.err.print("\r" + " ".repeat(30) + "\r");
+            System.err.flush();
+        }
+    }
+
+    private static void process(String label, Path input, Path output, boolean force, FileProcessor.StreamOperation operation)
+            throws Exception {
+        long size = Files.size(input);
+        try {
+            FileProcessor.process(input, output, force, (in, out) -> operation.apply(withProgress(label, size, in), out));
+        } finally {
+            clearProgress(size);
+        }
     }
 
     private static Path path(List<String> args, int index, String defaultName) {
@@ -58,7 +94,7 @@ final class Commands {
         Path output = path(args, 2, ENCRYPT_OUTPUT);
         PublicKey key = PemKeys.readPublic(path(args, 0, PUBLIC_KEY));
 
-        FileProcessor.process(input, output, force, (in, out) -> HybridCipher.encrypt(in, out, key));
+        process("Encrypting", input, output, force, (in, out) -> HybridCipher.encrypt(in, out, key));
 
         report("Encrypted", input, output);
     }
@@ -68,7 +104,7 @@ final class Commands {
         Path output = path(args, 2, DECRYPT_OUTPUT);
         PrivateKey key = PemKeys.readPrivate(path(args, 0, PRIVATE_KEY));
 
-        FileProcessor.process(input, output, force, (in, out) -> HybridCipher.decrypt(in, out, key));
+        process("Decrypting", input, output, force, (in, out) -> HybridCipher.decrypt(in, out, key));
 
         report("Decrypted", input, output);
     }
@@ -77,7 +113,7 @@ final class Commands {
         Path input = path(args, 0, COPY_INPUT);
         Path output = path(args, 1, COPY_OUTPUT);
 
-        FileProcessor.process(input, output, force, InputStream::transferTo);
+        process("Copying", input, output, force, InputStream::transferTo);
 
         System.out.println(Ansi.green("Copied") + " " + input + " -> " + output + " (" + Files.size(output) + " bytes)");
     }

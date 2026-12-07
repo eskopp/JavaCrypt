@@ -7,7 +7,8 @@ import java.util.Map;
 final class Ansi {
     private static final String RESET = "\u001b[0m";
 
-    static boolean enabled = shouldColor(isTerminal(), System.getProperty("os.name", ""), System.getenv());
+    static boolean terminal = isTerminal();
+    static boolean enabled = shouldColor(terminal, System.getProperty("os.name", ""), System.getenv());
 
     private Ansi() {
     }

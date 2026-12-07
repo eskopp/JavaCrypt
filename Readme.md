@@ -64,6 +64,8 @@ java -jar target/JavaCrypt.jar -h
 
 `-h` (or `--help`) prints all commands with their default file names and an example.
 
+`--version` prints the version of the program and of the file format. Encrypting, decrypting and copying a file of 8 MiB or more shows the progress in a terminal. It is written to stderr and never when the output is redirected.
+
 An existing output file is not overwritten. Add `-f` (or `--force`) anywhere after the command to replace it. The input file is never overwritten, not even with `-f`.
 
 The output is coloured in a terminal. Set the `NO_COLOR` environment variable to turn the colours off. They are never used when the output is redirected to a file or a pipe.

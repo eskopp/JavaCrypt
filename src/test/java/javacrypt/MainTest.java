@@ -230,6 +230,67 @@ class MainTest {
     }
 
     @Test
+    void versionNamesTheFileFormat() {
+        assertEquals(0, run("--version"));
+
+        assertTrue(outText().startsWith("JavaCrypt "));
+        assertTrue(outText().contains("(file format 1)"));
+        assertEquals("", errText());
+    }
+
+    @Test
+    void progressIsShownOnATerminalForLargeFiles() throws Exception {
+        boolean original = Ansi.terminal;
+        Ansi.terminal = true;
+        try {
+            Files.write(dir.resolve("big.dat"), new byte[9 * 1024 * 1024]);
+
+            assertEquals(0, run("-copy", file("big.dat"), file("copy.dat")));
+        } finally {
+            Ansi.terminal = original;
+        }
+
+        assertTrue(errText().contains("\rCopying 50%"));
+        assertTrue(errText().contains("\rCopying 100%"));
+        assertTrue(errText().endsWith("\r"));
+        assertFalse(outText().contains("%"));
+    }
+
+    @Test
+    void noProgressWithoutATerminalOrForSmallFiles() throws Exception {
+        Files.write(dir.resolve("big.dat"), new byte[9 * 1024 * 1024]);
+        Files.write(dir.resolve("small.dat"), new byte[100]);
+
+        assertEquals(0, run("-copy", file("big.dat"), file("copy1.dat")));
+        boolean original = Ansi.terminal;
+        Ansi.terminal = true;
+        try {
+            assertEquals(0, run("-copy", file("small.dat"), file("copy2.dat")));
+        } finally {
+            Ansi.terminal = original;
+        }
+
+        assertEquals("", errText());
+    }
+
+    @Test
+    void progressLineIsClearedWhenTheCommandFails() throws Exception {
+        boolean original = Ansi.terminal;
+        Ansi.terminal = true;
+        try {
+            Files.write(dir.resolve("big.dat"), new byte[9 * 1024 * 1024]);
+            Files.write(dir.resolve("copy.dat"), new byte[]{1});
+
+            assertEquals(2, run("-copy", file("big.dat"), file("copy.dat")));
+        } finally {
+            Ansi.terminal = original;
+        }
+
+        assertFalse(errText().contains("Copying"));
+        assertTrue(errText().contains("already exists"));
+    }
+
+    @Test
     void helpNamesTheForceOption() {
         assertEquals(0, run("-h"));
 
