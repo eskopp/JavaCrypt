@@ -55,7 +55,7 @@ jobs:
           pdflatex -interaction=nonstopmode -halt-on-error -file-line-error javacrypt.tex
 
       - name: Install Go and Hugo
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version: "1.24"
 
