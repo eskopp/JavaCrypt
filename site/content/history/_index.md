@@ -29,5 +29,5 @@ This diagram was in the repository until July 2026. It shows an **older state of
 
 <figure>
   <img src="/img/uml-fruehe-fassung.png" alt="Class diagram of an earlier version of JavaCrypt: MyCryptMain, RunnableInterface, RunnableBase, RunnableFactory, RunnableKeyValueFactory, RunGenKeys, RunEncrypt, RunDecrypt, RunCopy and MyUtils" loading="eager" decoding="async" style="width:100%;height:auto;border:1px solid #d4d4d8;border-radius:6px;">
-  <figcaption>Class diagram of an earlier version, as it was in the repository.</figcaption>
+  <figcaption>Class diagram of an earlier version, redrawn with the same content. The original image was cut off at the bottom, so the boxes whose last members were not visible end with an ellipsis.</figcaption>
 </figure>
