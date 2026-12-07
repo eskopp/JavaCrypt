@@ -3,25 +3,25 @@ title: JavaCrypt
 layout: hextra-home
 ---
 
-{{< hextra/hero-badge link="geschichte/" >}}
-  <span>Ein Schulprojekt von 2018, neu aufgebaut</span>
+{{< hextra/hero-badge link="history/" >}}
+  <span>A school project from 2018, rebuilt</span>
   {{< icon name="arrow-circle-right" attributes="height=14" >}}
 {{< /hextra/hero-badge >}}
 
 <div class="hx:mt-6 hx:mb-6">
 {{< hextra/hero-headline >}}
-  Dateien mit AES-GCM und RSA&nbsp;<br class="hx:sm:block hx:hidden" />verschlüsseln
+  Encrypt files with AES-GCM and RSA
 {{< /hextra/hero-headline >}}
 </div>
 
 <div class="hx:mb-12">
 {{< hextra/hero-subtitle >}}
-  JavaCrypt ist ein kleines Kommandozeilenprogramm in Java, ganz ohne Abhängigkeiten.&nbsp;<br class="hx:sm:block hx:hidden" />Eine Demo aus dem Seminarfach, kein geprüftes Sicherheitswerkzeug.
+  JavaCrypt is a small command-line program in Java with no dependencies.&nbsp;<br class="hx:sm:block hx:hidden" />A demo from a school seminar course, not an audited security tool.
 {{< /hextra/hero-subtitle >}}
 </div>
 
 <div class="hx:mb-6">
-{{< hextra/hero-button text="Dokumentation lesen" link="docs/" >}}
+{{< hextra/hero-button text="Read the documentation" link="docs/" >}}
 {{< hextra/hero-button text="Download" link="https://github.com/eskopp/JavaCrypt/releases/latest" style="background:transparent;color:inherit;border:1px solid currentColor;" >}}
 </div>
 
@@ -29,47 +29,47 @@ layout: hextra-home
 
 {{< hextra/feature-grid >}}
   {{< hextra/feature-card
-    title="Hybride Verschlüsselung"
-    subtitle="Jede Datei bekommt einen neuen zufälligen AES-256-Schlüssel. Den verpackt RSA-OAEP mit dem öffentlichen Schlüssel, die Daten verschlüsselt AES-GCM in Blöcken von 64 KiB."
+    title="Hybrid encryption"
+    subtitle="Every file gets a new random AES-256 key. RSA-OAEP wraps it with the public key, and AES-GCM encrypts the data in chunks of 64 KiB."
     link="docs/format/"
   >}}
   {{< hextra/feature-card
-    title="Manipulation wird erkannt"
-    subtitle="Abgeschnittene, verlängerte, vertauschte oder veränderte Dateien werden abgelehnt. Bei einem Fehler bleibt keine halbe Ausgabedatei zurück."
+    title="Tampering is detected"
+    subtitle="Files that are cut short, extended, reordered or changed are rejected. A failed run never leaves a partial output file."
     link="docs/format/"
   >}}
   {{< hextra/feature-card
-    title="Offenes Dateiformat"
-    subtitle="Das Format ist so genau beschrieben, dass sich eine zweite Implementierung danach bauen lässt. Beispieldateien dienen als Testdaten."
+    title="Open file format"
+    subtitle="The format is described exactly enough to build a second implementation from it. Example files serve as test data."
     link="docs/format/"
   >}}
   {{< hextra/feature-card
-    title="Keine Abhängigkeiten"
-    subtitle="Alles kommt aus der Java-Standardbibliothek. Gebaut wird mit Maven oder allein mit dem JDK, ab Java 17."
+    title="No dependencies"
+    subtitle="Everything comes from the Java standard library. Build it with Maven or with the JDK alone, from Java 17."
     link="docs/usage/"
   >}}
   {{< hextra/feature-card
-    title="Schlüssel als PEM"
-    subtitle="Schlüsselpaare sind Standard-PEM-Dateien (PKCS#8 und X.509). Andere Werkzeuge wie openssl können sie lesen."
+    title="Keys as PEM"
+    subtitle="Key pairs are standard PEM files (PKCS#8 and X.509), so other tools such as openssl can read them."
     link="docs/usage/"
   >}}
   {{< hextra/feature-card
-    title="Ältere Dateien bleiben lesbar"
-    subtitle="Jede künftige Version soll Dateien aller früheren Formate entschlüsseln können. Feste Testdateien prüfen das bei jedem Build."
+    title="Older files stay readable"
+    subtitle="Every future version is meant to decrypt files of all earlier formats. Fixed test files check this on every build."
     link="docs/architecture/"
   >}}
 {{< /hextra/feature-grid >}}
 
-<h2 id="schnellstart" style="font-size:1.875rem;line-height:2.25rem;font-weight:700;margin:3.5rem 0 1.5rem;">Schnellstart</h2>
+<h2 id="quick-start" style="font-size:1.875rem;line-height:2.25rem;font-weight:700;margin:3.5rem 0 1.5rem;">Quick start</h2>
 
 ```bash
 java -jar JavaCrypt.jar -genkeys priv.key pub.key
-java -jar JavaCrypt.jar -encrypt pub.key geheim.txt geheim.enc
-java -jar JavaCrypt.jar -decrypt priv.key geheim.enc geheim.txt
+java -jar JavaCrypt.jar -encrypt pub.key secret.txt secret.enc
+java -jar JavaCrypt.jar -decrypt priv.key secret.enc secret.txt
 ```
 
-Das Jar gibt es auf der [Seite der Releases](https://github.com/eskopp/JavaCrypt/releases/latest). Alle Befehle, Optionen und Beispiele stehen in der [Anleitung](docs/usage/).
+The jar is on the [releases page](https://github.com/eskopp/JavaCrypt/releases/latest). All commands, options and examples are in the [usage guide](docs/usage/).
 
 {{< callout type="warning" >}}
-JavaCrypt ist eine Demo und wurde von niemandem unabhängig geprüft. Es ist nicht dafür gedacht, echte Daten zu schützen. Die bekannten Grenzen stehen unter [Security](docs/security/).
+JavaCrypt is a demo and nobody independent has audited it. It is not meant to protect real data. The known limits are listed under [Security](docs/security/).
 {{< /callout >}}

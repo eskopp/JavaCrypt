@@ -1,7 +1,7 @@
 baseURL: https://javacrypt.erikskopp.de/
 title: JavaCrypt
-locale: de
-defaultContentLanguage: de
+locale: en
+defaultContentLanguage: en
 enableRobotsTXT: true
 enableGitInfo: false
 
@@ -18,13 +18,13 @@ markup:
 
 menu:
   main:
-    - name: Dokumentation
+    - name: Documentation
       pageRef: /docs
       weight: 1
-    - name: Geschichte
-      pageRef: /geschichte
+    - name: History
+      pageRef: /history
       weight: 2
-    - name: Suche
+    - name: Search
       weight: 3
       params:
         type: search
