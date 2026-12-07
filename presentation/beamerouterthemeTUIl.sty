@@ -1,0 +1,16 @@
+% Remove beamer navigation bar
+\beamertemplatenavigationsymbolsempty
+
+% footer/footline definition
+\setbeamertemplate{footline}{
+  \color{TUIl-green}{\rule{\textwidth}{0.3pt}} % Draw line
+  \begin{beamercolorbox}[wd=\textwidth, dp=\footerdp, ht=\footerht]{footer}
+    \begin{minipage}[t]{0.125\paperwidth} % Page number
+      \hspace{7mm}
+      \insertpagenumber
+    \end{minipage}
+    \begin{minipage}[t]{0.5\paperwidth} % Footer content
+      \footercontent
+    \end{minipage}
+  \end{beamercolorbox}
+}

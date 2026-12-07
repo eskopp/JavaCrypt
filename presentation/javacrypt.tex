@@ -1,0 +1,410 @@
+% JavaCrypt: how it works. Beamer slides in the design of the TU Ilmenau template (theme files in this folder).
+% Build with: pdflatex javacrypt.tex (twice)
+\documentclass[aspectratio=169]{beamer}
+\usepackage[english]{babel}
+\usepackage[utf8]{inputenc}
+
+\title{JavaCrypt}
+\subtitle{File encryption in plain Java, step by step}
+\author{Erik Skopp}
+\institute{}
+
+\def\footercontent{\insertsection\ \textbar\ \insertauthor\ \textbar\ JavaCrypt 3.0}
+
+\usetheme{TUIl}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, calc, decorations.pathreplacing}
+
+% Title page: a band over the lower part, and above it the first bytes of a real encrypted file as decoration
+\newcommand{\hx}[1]{\textcolor{TUIl-blue!55}{#1}}
+\newcommand{\hh}[1]{\textcolor{TUIl-orange}{\textbf{#1}}}
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north west, inner sep=0pt] at ([xshift=12mm,yshift=-10mm]current page.north west) {%
+      \begin{minipage}[t]{0.8\paperwidth}
+      {\ttfamily\fontsize{11}{15}\selectfont
+       \hh{4a 43 52 59 50 54} \hh{01} \hh{00 01 00 00} \hh{01 80} \hx{3c 91 fc}\\
+       \hx{dd 2e 05 10 3b 8d b3 c7 f4 51 44 ed 71 72 8e 29}\\
+       \hx{f3 b8 fe 1e b3 b7 ef af d0 f4 ce a7 59 fb 70 07}\\
+       \hx{7c 22 2d eb 67 e5 0f 99 51 b0 6e 3a 4d 71 4c a5}\\
+       \hx{84 c5 73 3d 7b 75 31 df b6 3a a9 34 f9 d2 7a ad}\\
+       \hx{a9 af e0 df e9 18 75 3b 75 f5 5b e0 5d 22 51 9c}\par}
+      \vspace{2mm}
+      {\color{TUIl-grey}\scriptsize The first bytes of a file encrypted by JavaCrypt. The 13 orange bytes are the start of its header.\par}
+      \end{minipage}};
+    \node[name=band, anchor=south west, fill=white, fill opacity=0.93, text opacity=1,
+          inner xsep=11mm, inner ysep=5mm, minimum width=\paperwidth, text width=\dimexpr\paperwidth-22mm\relax,
+          align=left] at ([yshift=11mm]current page.south west) {%
+      \begin{minipage}[c]{0.5\linewidth}
+        {\raggedright\fontsize{34}{38}\selectfont\bfseries\color{TUIl-orange}\inserttitle\par}
+        \vspace{1mm}
+        {\color{TUIl-orange}\rule{26mm}{1.4pt}\par}
+      \end{minipage}\hfill
+      \begin{minipage}[c]{0.46\linewidth}
+        {\raggedright\Large\bfseries\color{TUIl-blue}\insertsubtitle\par}
+        \vspace{2.5mm}
+        {\raggedright\small\bfseries\color{TUIl-blue}\insertauthor\par}
+      \end{minipage}
+    };
+    \fill[TUIl-orange] (band.north west) rectangle ([yshift=-1.3mm]band.north east);
+  \end{tikzpicture}}
+
+\tikzset{
+  flow/.style={rounded corners=2pt, draw=TUIl-blue, fill=TUIl-blue!8, align=center, font=\scriptsize, minimum height=9mm, inner sep=2pt, text width=2.3cm},
+  dec/.style={diamond, aspect=2, draw=TUIl-orange, fill=TUIl-orange!12, align=center, font=\scriptsize, inner sep=1pt, minimum width=1.9cm, minimum height=1.1cm},
+  ok/.style={flow, draw=TUIl-green, fill=TUIl-green!12},
+  bad/.style={flow, draw=red!70!black, fill=red!8},
+  key/.style={flow, draw=TUIl-orange, fill=TUIl-orange!15},
+  arr/.style={-{Stealth[length=2mm]}, thick, TUIl-blue},
+  lab/.style={font=\tiny, inner sep=1.5pt}
+}
+
+\setbeamercolor{block title alerted}{fg=white,bg=TUIl-orange}
+\setbeamercolor{block body alerted}{fg=TUIl-blue,bg=TUIl-orange!10!bg}
+
+\newcommand{\code}[1]{\texttt{\small #1}}
+
+\begin{document}
+\section{Introduction}
+
+\titleframe
+
+\frame{
+  \frametitle{What is JavaCrypt?}
+  \framesubtitle{A small command-line tool, written in Java without dependencies}
+  \begin{columns}[T]
+    \begin{column}{.6\textwidth}
+      \begin{itemize}
+        \item Encrypts and decrypts files, makes RSA key pairs, copies files
+        \item Needs only a JDK (17 or newer), everything comes from the Java standard library
+        \item \textbf{2018:} written for the seminar course of the Abitur, the German school-leaving exam
+        \item \textbf{2026:} rebuilt with a new encryption, a documented file format and a test suite
+        \item MIT license, source and releases on GitHub
+      \end{itemize}
+    \end{column}
+    \begin{column}{.34\textwidth}
+      \begin{alertblock}{A demo}
+        \small
+        JavaCrypt has not been audited by anyone. It is not meant to protect real data.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+}
+
+\begin{frame}[fragile]
+  \frametitle{The four commands}
+  \framesubtitle{Everything the program does}
+  {\footnotesize
+\begin{verbatim}
+$ java -jar JavaCrypt.jar -genkeys priv.key pub.key
+Generated a 3072-bit RSA key pair.
+
+$ java -jar JavaCrypt.jar -encrypt pub.key report.txt report.enc
+Encrypted report.txt -> report.enc (27 bytes in, 447 bytes out)
+
+$ java -jar JavaCrypt.jar -decrypt priv.key report.enc report.txt
+Decrypted report.enc -> report.txt (447 bytes in, 27 bytes out)
+
+$ java -jar JavaCrypt.jar -copy report.txt backup.txt
+\end{verbatim}}
+  \small Also: \code{-h} for help, \code{--version}, \code{-f} to overwrite, \code{NO\_COLOR} to switch off colours.
+  Exit code 0 means success, 1 wrong usage, 2 the command failed.
+\end{frame}
+
+\section{Encryption}
+
+\frame{
+  \frametitle{The idea: hybrid encryption}
+  \framesubtitle{A fast cipher for the data, RSA only for the key}
+  \centering
+  \resizebox{.8\textwidth}{!}{%
+  \begin{tikzpicture}
+    \node[flow] (file) at (0,0) {Plain file};
+    \node[ok] (cipher) at (7.2,0) {Encrypted chunks};
+    \draw[arr] (file) -- node[above, lab, text width=4cm, align=center] {AES-256-GCM,\\a new random key for every file} (cipher);
+    \node[key] (aes) at (0,-2.2) {AES key (32 bytes)};
+    \node[key] (wrapped) at (7.2,-2.2) {Wrapped key};
+    \draw[arr] (aes) -- node[above, lab, text width=4cm, align=center] {RSA-OAEP with the public key} (wrapped);
+    \draw[arr, dashed, TUIl-orange] (aes.north) -- (file.south) node[midway, right, lab] {encrypts};
+  \end{tikzpicture}}
+  \par\vspace{1mm}
+  \footnotesize Both end up in one file: the wrapped key in the header, the encrypted chunks after it.\\
+  Only the private key can unwrap the AES key, and only the AES key opens the chunks.
+}
+
+\frame{
+  \frametitle{What was wrong before}
+  \framesubtitle{Versions up to 2.x compared with version 3}
+  \small
+  \begin{tabular}{@{}p{2.7cm}p{5.5cm}p{5.5cm}@{}}
+    & \textbf{Up to version 2} & \textbf{Version 3} \\[1mm]
+    \hline\\[-2mm]
+    Cipher & every 100 byte block on its own with RSA & AES-256-GCM, only the key uses RSA \\[1.5mm]
+    Key length & 1024 bit RSA & 3072 bit RSA with OAEP \\[1.5mm]
+    Tampering & not detected, blocks could be removed or swapped & detected, nothing is released after an error \\[1.5mm]
+    Key files & serialized Java objects & standard PEM files \\[1.5mm]
+    File format & none written down & specified in a document \\
+  \end{tabular}
+}
+
+\frame{
+  \frametitle{The keys}
+  \framesubtitle{Standard files that other tools can read}
+  \begin{itemize}
+    \item \textbf{RSA with 3072 bit}, made with \code{-genkeys}
+    \item \textbf{PEM files:} PKCS\#8 for the private key, X.509 for the public key. \code{openssl} reads both
+    \item The private key file can only be read by its owner (\code{rw-------}) on Linux and macOS
+    \item An existing key file is not overwritten without \code{-f}
+    \item Reading a key file is strict: a public key where a private key is needed, a file that is no key, or a PKCS\#1 key get a clear message
+  \end{itemize}
+  \vspace{1mm}
+  \small Not included yet: a passphrase for the private key.
+}
+
+\section{File format}
+
+\frame{
+  \frametitle{The encrypted file}
+  \framesubtitle{A header, then chunks of 64\,KiB}
+  \centering
+  \begin{tikzpicture}[font=\scriptsize, x=1mm, y=1mm,
+    f/.style={draw=TUIl-blue, fill=TUIl-blue!10, minimum height=9mm, inner sep=1pt, align=center},
+    g/.style={f, draw=TUIl-orange, fill=TUIl-orange!18}]
+    \node[font=\footnotesize\bfseries, anchor=west] at (0,19) {The header in detail};
+    \node[g, minimum width=19mm, anchor=west] (m) at (0,11) {magic\\6 bytes};
+    \node[g, minimum width=15mm, anchor=west] (v) at (19,11) {version\\1 byte};
+    \node[g, minimum width=20mm, anchor=west] (c) at (34,11) {chunk size\\4 bytes};
+    \node[g, minimum width=19mm, anchor=west] (l) at (54,11) {key length\\2 bytes};
+    \node[g, minimum width=36mm, anchor=west] (w) at (73,11) {wrapped key\\$L$ bytes (384 for RSA-3072)};
+    \node[g, minimum width=26mm, anchor=west] (n) at (109,11) {nonce prefix\\7 bytes};
+    \node[font=\footnotesize\bfseries, anchor=west] at (0,-1) {The whole file};
+    \node[g, minimum width=36mm, anchor=west] (h) at (0,-9) {header, $20+L$ bytes\\404 for RSA-3072};
+    \node[f, minimum width=26mm, anchor=west] at (36,-9) {chunk 0};
+    \node[f, minimum width=26mm, anchor=west] at (62,-9) {chunk 1};
+    \node[f, minimum width=14mm, anchor=west] at (88,-9) {\dots};
+    \node[f, minimum width=33mm, anchor=west, draw=TUIl-green, fill=TUIl-green!12] at (102,-9) {last chunk};
+    \draw[dashed, TUIl-orange] (m.south west) -- (h.north west);
+    \draw[dashed, TUIl-orange] (n.south east) -- (h.north east);
+  \end{tikzpicture}
+  \par\vspace{3mm}
+  \begin{itemize}\small
+    \item Every chunk holds up to 65\,536 bytes of data, followed by a 16 byte authentication tag
+    \item The last chunk is the one at the end of the file. An empty file has one empty chunk
+    \item All numbers are big-endian. The full description is in \code{docs/FORMAT.md}
+  \end{itemize}
+}
+
+\frame{
+  \frametitle{One chunk}
+  \framesubtitle{What decides whether it is accepted}
+  \centering
+  \begin{tikzpicture}[font=\scriptsize, x=1mm, y=1mm,
+    f/.style={draw=TUIl-blue, fill=TUIl-blue!10, minimum height=9mm, inner sep=1pt, align=center},
+    g/.style={f, draw=TUIl-orange, fill=TUIl-orange!18}]
+    \node[font=\footnotesize\bfseries, anchor=west] at (0,22) {Nonce of chunk $i$ (12 bytes)};
+    \node[g, minimum width=50mm, anchor=west] at (0,15) {random prefix from the header\\7 bytes};
+    \node[g, minimum width=39mm, anchor=west, draw=TUIl-green, fill=TUIl-green!12] at (50,15) {index $i$\\4 bytes};
+    \node[g, minimum width=39mm, anchor=west, draw=red!70!black, fill=red!8] at (89,15) {last flag\\1 byte};
+    \node[font=\footnotesize\bfseries, anchor=west] at (0,2) {Stored chunk};
+    \node[f, minimum width=100mm, anchor=west] at (0,-6) {data of the chunk, encrypted\\up to 65\,536 bytes};
+    \node[f, minimum width=28mm, anchor=west, draw=TUIl-green, fill=TUIl-green!12] at (100,-6) {tag\\16 bytes};
+  \end{tikzpicture}
+  \par\vspace{4mm}
+  \begin{itemize}\small
+    \item The \textbf{whole header} is checked together with every chunk (associated data)
+    \item The \textbf{index} fixes the position of the chunk, the \textbf{last flag} fixes the end of the file
+    \item AES-GCM checks the tag. If anything differs, the chunk is rejected
+  \end{itemize}
+}
+
+\frame{
+  \frametitle{What is detected}
+  \framesubtitle{Each case was tested, also byte by byte}
+  \small
+  \centering
+  \begin{tabular}{@{}p{7.4cm}p{6.4cm}@{}}
+    \textbf{What happens to the encrypted file} & \textbf{Result} \\[1mm]
+    \hline\\[-2mm]
+    One byte changed, anywhere in the file & rejected \\[0.6mm]
+    File cut off, at any length & rejected \\[0.6mm]
+    Data appended at the end & rejected \\[0.6mm]
+    Two chunks swapped & rejected \\[0.6mm]
+    A header field changed, for example the chunk size & rejected \\[0.6mm]
+    Decrypted with the wrong private key & rejected \\
+  \end{tabular}
+  \par\vspace{1mm}
+  \begin{block}{Always the same outcome}
+    \small
+    An error message, exit code 2, and no output file. An existing file stays as it was.
+  \end{block}
+}
+
+\section{Operation}
+
+\frame{
+  \frametitle{Writing safely}
+  \framesubtitle{A failed run never leaves a half-written file}
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}
+    \node[flow] (a) at (0,0) {Open the input, check the output};
+    \node[flow] (b) at (3.2,0) {Temporary file next to the output, owner only};
+    \node[flow] (c) at (6.4,0) {Process chunk by chunk};
+    \node[dec] (d) at (9.6,0) {All\\chunks ok?};
+    \node[ok] (e) at (12.8,0) {Move the file into place};
+    \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+    \draw[arr] (d) -- node[above, lab] {yes} (e);
+    \node[bad] (x) at (9.6,-2.2) {Delete the temporary file};
+    \draw[arr, red!70!black] (d) -- node[right, lab] {no} (x);
+  \end{tikzpicture}}
+  \par\vspace{2mm}
+  \begin{itemize}\small
+    \item An existing output file is not replaced without \code{-f}, and the input file never is, not even through a link
+    \item The data of a decryption is only visible after the last chunk was checked
+  \end{itemize}
+}
+
+\begin{frame}[fragile]
+  \frametitle{Large files}
+  \framesubtitle{Memory use does not depend on the size}
+  \begin{columns}[T]
+    \begin{column}{.5\textwidth}
+      \begin{itemize}\small
+        \item Only two chunks are held in memory
+        \item A file can have up to $2^{32}$ chunks of 64\,KiB, that is 256\,TiB
+        \item 200 MB take about one second in each direction (measured on a desktop PC)
+        \item The size is counted as a \code{long}, version 2 overflowed above 2\,GiB
+      \end{itemize}
+    \end{column}
+    \begin{column}{.44\textwidth}
+      In a terminal, files from 8\,MiB show the progress on stderr:
+      {\footnotesize
+\begin{verbatim}
+Encrypting 42%
+\end{verbatim}}
+      \small Redirected output stays clean.
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\frame{
+  \frametitle{Structure of the code}
+  \framesubtitle{Four packages, one that knows the others}
+  \centering
+  \begin{tikzpicture}[font=\footnotesize,
+    b/.style={rounded corners=3pt, align=center, inner sep=3mm, text width=3.5cm, minimum height=2.2cm}]
+    \node[b, draw=TUIl-orange, fill=TUIl-orange!15, text width=11.4cm, minimum height=1.6cm] (cli) at (4.2,2.9) {{\normalsize\textbf{javacrypt}} \quad command line\\ JavaCryptMain, Commands, Ansi};
+    \node[b, draw=TUIl-blue, fill=TUIl-blue!8] (crypto) at (0,0) {{\normalsize\textbf{crypto}}\\ HybridCipher\\ the format};
+    \node[b, draw=TUIl-blue, fill=TUIl-blue!8] (keys) at (4.2,0) {{\normalsize\textbf{keys}}\\ PemKeys\\ PEM files, permissions};
+    \node[b, draw=TUIl-blue, fill=TUIl-blue!8] (files) at (8.4,0) {{\normalsize\textbf{files}}\\ FileProcessor\\ temporary file, no overwrite};
+    \draw[arr] (cli.south west) ++(1.2,0) -- (crypto.north);
+    \draw[arr] (cli.south) -- (keys.north);
+    \draw[arr] (cli.south east) ++(-1.2,0) -- (files.north);
+  \end{tikzpicture}
+  \par\vspace{3mm}
+  \small The three lower packages do not use each other, so each can be read and tested alone.
+}
+
+\section{Quality}
+
+\frame{
+  \frametitle{How it is checked}
+  \framesubtitle{Tests, build and review}
+  \begin{columns}[T]
+    \begin{column}{.46\textwidth}
+      \begin{block}{103 tests}
+        \small
+        Round trips at every chunk border, every changed byte, every cut, files made by hand after the specification
+      \end{block}
+      \begin{block}{Checked against broken code}
+        \small
+        Tests were run against deliberately broken code, to see that they fail
+      \end{block}
+    \end{column}
+    \begin{column}{.46\textwidth}
+      \begin{block}{Build}
+        \small
+        Linux, Windows and macOS with Java 17, 21 and 25. Same sources, same jar, byte for byte
+      \end{block}
+      \begin{block}{Review}
+        \small
+        An independent review of the format found a real bug in version 3.0.0, fixed in 3.0.1
+      \end{block}
+    \end{column}
+  \end{columns}
+}
+
+\frame{
+  \frametitle{Older files stay readable}
+  \framesubtitle{A promise for every later version}
+  \begin{itemize}
+    \item The file format has its own \textbf{version number}, independent of the program version
+    \item A new program version must decrypt files of all earlier format versions
+    \item The repository holds \textbf{example files} for each format version, made once with a key only for tests
+    \item The tests decrypt all of them. If the format changes silently, they fail, and so does raising the version without new example files
+  \end{itemize}
+}
+
+\frame{
+  \frametitle{What it does not do}
+  \framesubtitle{Honest limits}
+  \begin{columns}[T]
+    \begin{column}{.46\textwidth}
+      \begin{block}{Included}
+        \small
+        \begin{itemize}
+          \item AES-256-GCM and RSA-OAEP from the standard library
+          \item A written specification
+          \item Detection of changes
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{.46\textwidth}
+      \begin{alertblock}{Not included}
+        \small
+        \begin{itemize}
+          \item No independent audit
+          \item No passphrase for the private key
+          \item No signature, so a file does not show who wrote it
+          \item The size of a file is visible
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+}
+
+\section{Wrap-up}
+
+\frame{
+  \frametitle{From a school project to version 3}
+  \framesubtitle{The milestones}
+  \centering
+  \begin{tikzpicture}[font=\scriptsize, x=1cm, y=1cm]
+    \draw[very thick, TUIl-blue] (0,0) -- (13.6,0);
+    \foreach \x/\year/\txt in {0.5/2018/{Written for the\\seminar course},
+                               3.7/2023/{Published,\\version 1.0.4},
+                               6.9/2026/{Version 2:\\Maven, tests},
+                               10.1/2026/{Version 3:\\new encryption},
+                               13.1/2026/{Version 3.0.1:\\a fix}} {
+      \fill[TUIl-orange] (\x,0) circle (0.13);
+      \node[above=3mm, font=\footnotesize\bfseries, TUIl-orange] at (\x,0) {\year};
+      \node[below=3mm, align=center] at (\x,0) {\txt};
+    }
+  \end{tikzpicture}
+  \par\vspace{6mm}
+  \small Versions 2.1, 3.0 and 3.0.1 were all published on 7 December 2026.
+}
+
+\frame{
+  \frametitle{Thank you}
+  \framesubtitle{JavaCrypt: source, releases and documentation}
+  \vspace{4mm}
+  \begin{itemize}
+    \item Source and releases: \textbf{github.com/eskopp/JavaCrypt}
+    \item Project page with these slides: \textbf{javacrypt.erikskopp.de}
+    \item The file format: \code{docs/FORMAT.md}, the limits: \code{SECURITY.md}
+  \end{itemize}
+  \vfill
+  {\color{TUIl-grey}\footnotesize Erik Skopp}
+}
+
+\end{document}

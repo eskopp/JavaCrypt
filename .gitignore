@@ -27,3 +27,15 @@ hs_err_pid*
 /site/.hugo_build.lock
 /site/content/docs/*.md
 !/site/content/docs/_index.md
+
+# Presentation (presentation/): the PDF and the files of the LaTeX build are build results
+/presentation/*.pdf
+/presentation/*.aux
+/presentation/*.nav
+/presentation/*.out
+/presentation/*.snm
+/presentation/*.toc
+/presentation/*.vrb
+/presentation/*.fls
+/presentation/*.fdb_latexmk
+/presentation/build*.log
