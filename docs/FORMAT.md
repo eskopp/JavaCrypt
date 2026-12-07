@@ -1,0 +1,84 @@
+# Encrypted file format
+
+This document specifies the format of files written by JavaCrypt 3.0 and later. It is the reference for the code and the tests. JavaCrypt is a demo and has not been audited, see [SECURITY.md](../SECURITY.md).
+
+The **format version** is a number of its own and is independent of the version of the program. Only an incompatible change of the format raises it.
+
+## Overview
+
+A file is encrypted with a new random AES-256 key. That key is encrypted with the public RSA key of the recipient. The data is cut into chunks and every chunk is encrypted and authenticated with AES-256-GCM, so memory use does not depend on the file size.
+
+```
+header | chunk 0 | chunk 1 | ... | last chunk
+```
+
+All numbers are unsigned and big-endian.
+
+## Header
+
+| Field | Size | Content |
+|---|---|---|
+| magic | 6 bytes | the ASCII text `JCRYPT` |
+| format version | 1 byte | `1` |
+| chunk size | 4 bytes | length of the plaintext of a full chunk in bytes, a writer uses 65536 |
+| wrapped key length | 2 bytes | length `L` of the next field |
+| wrapped key | `L` bytes | the AES key, encrypted with RSA-OAEP |
+| nonce prefix | 7 bytes | random, new for every file |
+
+The wrapped key is RSA-OAEP with SHA-256 as hash and as MGF1 hash and an empty label. Its length equals the length of the RSA modulus, for example 384 bytes for a 3072 bit key.
+
+## Chunks
+
+The plaintext is split into chunks of the chunk size. Every chunk except the last has exactly that size. The last chunk has between 0 and the chunk size bytes. If the length of the plaintext is a multiple of the chunk size, the last chunk is a full chunk and no empty chunk follows. An empty file has one last chunk without plaintext.
+
+Each chunk is encrypted with AES-256-GCM, a 128 bit tag and these inputs:
+
+- **key:** the AES key from the header.
+- **nonce, 12 bytes:** the nonce prefix, then the index of the chunk as 4 bytes (the first chunk has index 0), then one byte that is `1` for the last chunk and `0` for every other chunk.
+- **associated data:** all bytes of the header, from the magic up to and including the nonce prefix.
+
+A stored chunk is the ciphertext followed by the 16 byte tag, so a full chunk takes the chunk size plus 16 bytes.
+
+A reader finds the last chunk by looking for the end of the file after the chunk. A chunk that is followed by more data is decrypted as not last, the chunk at the end of the file as last.
+
+## What this gives
+
+- **Truncation, extension and reordering are detected.** Cutting the file at a chunk border makes the new final chunk fail, because it was written as not last. Data appended after the end makes the old final chunk fail for the same reason. Moving chunks changes their index in the nonce.
+- **Header changes are detected.** The header is authenticated with every chunk.
+- **Nothing is released before the check.** The decrypted data is written to a temporary file next to the target. It is moved into place only after the last chunk was checked successfully, and removed on any error.
+- **Large files work.** Memory use is one chunk. The index has 32 bits, so a file can have at most 2^32 chunks and a writer stops with an error before it would exceed that.
+
+## What this does not give
+
+- The length of the file is visible, and the length of the plaintext can be derived from it.
+- No file name or time is stored.
+- There is no signature. Anyone who has the public key can create a valid file, so the format does not show who wrote it.
+- The private key is not protected by a passphrase in this version.
+
+## Keys
+
+- **Private key:** PEM with the label `PRIVATE KEY`, content PKCS#8 (RFC 5958), not encrypted.
+- **Public key:** PEM with the label `PUBLIC KEY`, content X.509 SubjectPublicKeyInfo (RFC 5280).
+- PEM follows RFC 7468 with Base64 lines of 64 characters. `openssl` can read both files.
+- The key algorithm is RSA. JavaCrypt generates 3072 bit keys. A writer refuses to encrypt for a key shorter than 3072 bits.
+
+## Rules for a reader
+
+A reader checks the header before it reads data and reports a clear error without creating the output file:
+
+- Wrong magic: the file is not a JavaCrypt file.
+- A format version it does not know: the file was written by a newer JavaCrypt, and the error names the version.
+- A chunk size below 1 or above 1048576, or a wrapped key length above 1024: the header is invalid. This keeps a damaged header from allocating a huge buffer.
+- A file that ends inside the header, or inside a chunk shorter than a tag: the file is truncated.
+- A chunk whose tag does not match: the file is damaged or the key is wrong. These two cases cannot be told apart.
+- A wrapped key that cannot be decrypted: the private key does not belong to the file.
+
+## Compatibility
+
+Every later version of JavaCrypt must be able to decrypt files of all earlier format versions. This is a promise to users and a rule for the code:
+
+- The reader for a format version is never removed, only added.
+- A writer always writes the newest format.
+- The repository keeps one encrypted example file per format version, together with a key made only for tests, and the tests decrypt all of them. A change that breaks an old format fails the build.
+
+Versions before 3.0 of the program used a different, unauthenticated format with serialized Java keys. It is not supported, because no such files are in use.
