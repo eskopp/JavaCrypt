@@ -1,6 +1,0 @@
-version: 2
-
-secret:
-  # keys made only to test that old file formats can still be decrypted, they protect nothing
-  ignored-paths:
-    - src/test/resources/compat/**
