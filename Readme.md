@@ -104,4 +104,4 @@ cat test_decrypt.txt
 
 ## License
 
-[GPLv3](LICENSE)
+[MIT](LICENSE)
