@@ -57,6 +57,7 @@ jobs:
       with:
         token: ${{ secrets.CODECOV_TOKEN }}
         files: target/site/jacoco/jacoco.xml
+        disable_search: true
 
     - name: Smoke test the jar
       run: |
