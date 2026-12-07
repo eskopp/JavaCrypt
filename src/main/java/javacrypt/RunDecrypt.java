@@ -27,7 +27,7 @@ public class RunDecrypt extends RunnableBase {
 
     @Override
     public void run(List<String> args) throws Exception {
-        int size = 0;
+        long size = 0;
         File privateKeyFile = null;
         File inputFile = null;
         File outputFile = null;
