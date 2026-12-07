@@ -39,7 +39,7 @@ public class RunEncrypt extends RunnableBase {
 
     @Override
     public void run(List<String> args) throws Exception {
-        int size = 0;
+        long size = 0;
 
         File publicKeyFile = null;
         File inputFile = null;

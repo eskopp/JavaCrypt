@@ -26,7 +26,7 @@ public class RunCopy extends RunnableBase {
 
     @Override
     public void run(List<String> args) throws Exception {
-        int size = 0;
+        long size = 0;
 
         File inputFile;
         File outputFile;
