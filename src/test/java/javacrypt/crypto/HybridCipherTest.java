@@ -192,9 +192,23 @@ class HybridCipherTest {
         byte[] encrypted = encrypt(randomBytes(100), 32);
         ByteArrayOutputStream out = new ByteArrayOutputStream();
 
-        assertThrows(InvalidFileException.class, () -> HybridCipher.decrypt(
+        InvalidFileException e = assertThrows(InvalidFileException.class, () -> HybridCipher.decrypt(
             new ByteArrayInputStream(encrypted), out, otherKeys.getPrivate()));
 
+        assertTrue(e.getMessage().contains("does not match this file, or the file is damaged"));
+        assertEquals(0, out.size());
+    }
+
+    @Test
+    void keyOfAnotherSizeIsRejectedWithoutOutput() throws Exception {
+        byte[] encrypted = encrypt(randomBytes(100), 32);
+        PrivateKey smaller = generate(2048).getPrivate();
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+        InvalidFileException e = assertThrows(InvalidFileException.class, () -> HybridCipher.decrypt(
+            new ByteArrayInputStream(encrypted), out, smaller));
+
+        assertTrue(e.getMessage().contains("does not match this file, or the file is damaged"));
         assertEquals(0, out.size());
     }
 

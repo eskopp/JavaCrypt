@@ -12,6 +12,7 @@ import java.security.Key;
 import java.security.PrivateKey;
 import java.security.PublicKey;
 import java.security.SecureRandom;
+import java.security.interfaces.RSAKey;
 import java.security.interfaces.RSAPublicKey;
 import java.security.spec.MGF1ParameterSpec;
 import java.util.Arrays;
@@ -40,6 +41,7 @@ public final class HybridCipher {
     private static final int AES_KEY_BYTES = 32;
     private static final int TAG_BYTES = 16;
     private static final long MAX_CHUNKS = 1L << 32;
+    private static final String KEY_MISMATCH = "The key does not match this file, or the file is damaged";
 
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -125,6 +127,9 @@ public final class HybridCipher {
         byte[] noncePrefix = readHeaderField(in, NONCE_PREFIX_BYTES, headerBytes);
         byte[] header = headerBytes.toByteArray();
 
+        if (privateKey instanceof RSAKey rsaKey && wrappedKeyLength != (rsaKey.getModulus().bitLength() + 7) / 8) {
+            throw new InvalidFileException(KEY_MISMATCH);
+        }
         SecretKeySpec key = unwrapKey(privateKey, wrappedKey);
         Cipher gcm = Cipher.getInstance("AES/GCM/NoPadding");
         int storedChunkSize = chunkSize + TAG_BYTES;
@@ -140,7 +145,7 @@ public final class HybridCipher {
             try {
                 out.write(runChunk(gcm, Cipher.DECRYPT_MODE, key, noncePrefix, index, last, header, current));
             } catch (AEADBadTagException e) {
-                throw new InvalidFileException("The file is damaged or the key does not match", e);
+                throw new InvalidFileException(KEY_MISMATCH, e);
             }
             if (last) {
                 return;
@@ -168,7 +173,7 @@ public final class HybridCipher {
             }
             return new SecretKeySpec(unwrapped.getEncoded(), "AES");
         } catch (InvalidKeyException e) {
-            throw new InvalidFileException("The private key does not belong to this file", e);
+            throw new InvalidFileException(KEY_MISMATCH, e);
         }
     }
 
