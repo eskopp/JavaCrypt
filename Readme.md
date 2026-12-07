@@ -3,13 +3,13 @@
 [![Test](https://github.com/eskopp/JavaCrypt/actions/workflows/test.yml/badge.svg)](https://github.com/eskopp/JavaCrypt/actions/workflows/test.yml)
 [![codecov](https://codecov.io/gh/eskopp/JavaCrypt/graph/badge.svg)](https://codecov.io/gh/eskopp/JavaCrypt)
 
-A small command-line tool for RSA file encryption, decryption, key generation, and plain file copying.
+A small command-line tool for file encryption with AES-256-GCM and RSA-3072, decryption, key generation, and plain file copying.
 
 > [!NOTE]
 > JavaCrypt is my project for the seminar course (Seminarfach) of the Abitur. I wrote it in 2018 and finished it by 1 April 2018. I only put it on GitHub in November 2023, so the dates in the history are from then. [v1.0.4](https://github.com/eskopp/JavaCrypt/releases/tag/v1.0.4) (commit [`c9121e8`](https://github.com/eskopp/JavaCrypt/commit/c9121e8198add0c8276bff824c596c7627b6a32d), 19 November 2023) is the first release and the state of the project when I uploaded it. Everything after that is just bugfixes and small adjustments.
 
 > [!WARNING]
-> JavaCrypt is a demo, not a secure tool. It is a school project from 2018 and is not meant for production or for protecting real data. Among other things, it encrypts every block directly with 1024-bit RSA, which is too weak and slow for real use, and it stores keys as serialized Java objects, which is not a safe format. See [SECURITY.md](SECURITY.md) for the known limitations. I extend the project when I have time.
+> JavaCrypt is a demo, not a secure tool. It is a school project from 2018 and is not meant for production or for protecting real data. It uses AES-256-GCM and RSA from the Java standard library, but it has never been audited and the private key is not protected by a passphrase. I extend the project when I have time.
 
 ## Install Java
 
@@ -70,8 +70,7 @@ The exit code is `0` on success, `1` for wrong usage and `2` if a command failed
 
 ### Generate Keys
 
-Generates an RSA key pair and writes it to the given files, in Java's own serialized object format
-(not a standard PEM/DER format, so it's only readable by JavaCrypt itself).
+Generates a 3072-bit RSA key pair and writes it as PEM files, PKCS#8 for the private and X.509 for the public key, so other tools such as `openssl` can read them. On Linux and macOS the private key file can only be read by its owner. Existing files are not overwritten.
 
 ```shell
 java -jar target/JavaCrypt.jar -genkeys priv.key pub.key
@@ -109,17 +108,17 @@ An end-to-end walkthrough, from a fresh clone to a verified encrypt/decrypt roun
 ./mvnw package
 
 java -jar target/JavaCrypt.jar -genkeys priv.key pub.key
-# Generated a 1024-bit RSA key pair.
+# Generated a 3072-bit RSA key pair.
 #   Private key: /path/to/priv.key  (keep this secret)
 #   Public key:  /path/to/pub.key
 
 echo "Hello World" > test.txt
 
 java -jar target/JavaCrypt.jar -encrypt pub.key test.txt test_encrypt.txt
-# Encrypted test.txt -> test_encrypt.txt (12 bytes in, 128 bytes out)
+# Encrypted test.txt -> test_encrypt.txt (12 bytes in, 432 bytes out)
 
 java -jar target/JavaCrypt.jar -decrypt priv.key test_encrypt.txt test_decrypt.txt
-# Decrypted test_encrypt.txt -> test_decrypt.txt (128 bytes in, 12 bytes out)
+# Decrypted test_encrypt.txt -> test_decrypt.txt (432 bytes in, 12 bytes out)
 
 cat test_decrypt.txt
 # Hello World

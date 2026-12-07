@@ -63,6 +63,7 @@ jobs:
       run: |
         jar=target/JavaCrypt.jar
         dir=target/smoke
+        rm -rf "$dir"
         mkdir -p "$dir"
 
         expect_exit() {
