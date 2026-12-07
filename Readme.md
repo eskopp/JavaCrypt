@@ -50,7 +50,7 @@ javac -d out (Get-ChildItem -Path src\main\java -Recurse -Filter *.java).FullNam
 jar --create --file JavaCrypt.jar --main-class javacrypt.JavaCryptMain -C out .
 ```
 
-This produces `JavaCrypt.jar` in the project folder. Use it like the Maven build, with `java -jar JavaCrypt.jar` instead of `java -jar target/JavaCrypt.jar`.
+This produces `JavaCrypt.jar` in the project folder. Use it like the Maven build, with `java -jar JavaCrypt.jar` instead of `java -jar target/JavaCrypt.jar`. The version in the manifest comes from Maven, so a jar built this way prints `unknown` as its version for `--version`. Everything else works the same.
 
 ## Usage
 
