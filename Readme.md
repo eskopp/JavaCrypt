@@ -1,6 +1,7 @@
 # JavaCrypt
 
 [![Test](https://github.com/eskopp/JavaCrypt/actions/workflows/test.yml/badge.svg)](https://github.com/eskopp/JavaCrypt/actions/workflows/test.yml)
+[![Coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Feskopp%2FJavaCrypt%2Fbadges%2Fcoverage.json)](https://github.com/eskopp/JavaCrypt/actions/workflows/test.yml)
 
 A small command-line tool for RSA file encryption, decryption, key generation, and plain file copying.
 
