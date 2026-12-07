@@ -4,6 +4,10 @@ All notable changes to JavaCrypt are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Changed
+
+- `docs/FORMAT.md` says exactly which bytes are encrypted with RSA and that the chunk index is big-endian, and names the example files as test data for other implementations.
+
 ## [3.0.0] - 2026-12-07
 
 ### Added
