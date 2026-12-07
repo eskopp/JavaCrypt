@@ -30,19 +30,19 @@ final class Commands {
         return Path.of(index < args.size() ? args.get(index) : defaultName);
     }
 
-    static void genKeys(List<String> args) throws Exception {
+    static void genKeys(List<String> args, boolean force) throws Exception {
         Path privateFile = path(args, 0, PRIVATE_KEY);
         Path publicFile = path(args, 1, PUBLIC_KEY);
         for (Path file : List.of(privateFile, publicFile)) {
-            if (Files.exists(file)) {
+            if (!force && Files.exists(file)) {
                 throw new FileAlreadyExistsException(file.toString());
             }
         }
 
         KeyPair pair = PemKeys.generate();
-        PemKeys.writePrivate(pair.getPrivate(), privateFile, false);
+        PemKeys.writePrivate(pair.getPrivate(), privateFile, force);
         try {
-            PemKeys.writePublic(pair.getPublic(), publicFile, false);
+            PemKeys.writePublic(pair.getPublic(), publicFile, force);
         } catch (Exception e) {
             Files.deleteIfExists(privateFile);
             throw e;
@@ -53,31 +53,31 @@ final class Commands {
         System.out.println("  Public key:  " + publicFile.toRealPath());
     }
 
-    static void encrypt(List<String> args) throws Exception {
+    static void encrypt(List<String> args, boolean force) throws Exception {
         Path input = path(args, 1, ENCRYPT_INPUT);
         Path output = path(args, 2, ENCRYPT_OUTPUT);
         PublicKey key = PemKeys.readPublic(path(args, 0, PUBLIC_KEY));
 
-        FileProcessor.process(input, output, (in, out) -> HybridCipher.encrypt(in, out, key));
+        FileProcessor.process(input, output, force, (in, out) -> HybridCipher.encrypt(in, out, key));
 
         report("Encrypted", input, output);
     }
 
-    static void decrypt(List<String> args) throws Exception {
+    static void decrypt(List<String> args, boolean force) throws Exception {
         Path input = path(args, 1, DECRYPT_INPUT);
         Path output = path(args, 2, DECRYPT_OUTPUT);
         PrivateKey key = PemKeys.readPrivate(path(args, 0, PRIVATE_KEY));
 
-        FileProcessor.process(input, output, (in, out) -> HybridCipher.decrypt(in, out, key));
+        FileProcessor.process(input, output, force, (in, out) -> HybridCipher.decrypt(in, out, key));
 
         report("Decrypted", input, output);
     }
 
-    static void copy(List<String> args) throws Exception {
+    static void copy(List<String> args, boolean force) throws Exception {
         Path input = path(args, 0, COPY_INPUT);
         Path output = path(args, 1, COPY_OUTPUT);
 
-        FileProcessor.process(input, output, InputStream::transferTo);
+        FileProcessor.process(input, output, force, InputStream::transferTo);
 
         System.out.println(Ansi.green("Copied") + " " + input + " -> " + output + " (" + Files.size(output) + " bytes)");
     }

@@ -166,6 +166,78 @@ class MainTest {
     }
 
     @Test
+    void existingOutputIsNotOverwrittenWithoutForce() throws Exception {
+        Files.write(dir.resolve("in.txt"), new byte[]{1, 2, 3});
+        Files.write(dir.resolve("out.txt"), new byte[]{9});
+
+        assertEquals(2, run("-copy", file("in.txt"), file("out.txt")));
+
+        assertTrue(errText().contains(file("out.txt") + " already exists, use -f to overwrite it"));
+        assertArrayEquals(new byte[]{9}, Files.readAllBytes(dir.resolve("out.txt")));
+    }
+
+    @Test
+    void forceOverwritesAnExistingOutput() throws Exception {
+        Files.write(dir.resolve("in.txt"), new byte[]{1, 2, 3});
+        Files.write(dir.resolve("out.txt"), new byte[]{9});
+
+        assertEquals(0, run("-copy", "-f", file("in.txt"), file("out.txt")));
+        Files.write(dir.resolve("out.txt"), new byte[]{9});
+        assertEquals(0, run("-copy", file("in.txt"), file("out.txt"), "--force"));
+
+        assertArrayEquals(new byte[]{1, 2, 3}, Files.readAllBytes(dir.resolve("out.txt")));
+    }
+
+    @Test
+    void encryptAndDecryptDoNotOverwriteWithoutForce() throws Exception {
+        generateKeys();
+        Files.writeString(dir.resolve("in.txt"), "secret");
+        Files.writeString(dir.resolve("enc.dat"), "keep");
+        Files.writeString(dir.resolve("dec.txt"), "keep too");
+
+        assertEquals(2, run("-encrypt", file("pub.key"), file("in.txt"), file("enc.dat")));
+        assertEquals(0, run("-encrypt", file("pub.key"), file("in.txt"), file("enc2.dat")));
+        assertEquals(2, run("-decrypt", file("priv.key"), file("enc2.dat"), file("dec.txt")));
+
+        assertEquals("keep", Files.readString(dir.resolve("enc.dat")));
+        assertEquals("keep too", Files.readString(dir.resolve("dec.txt")));
+    }
+
+    @Test
+    void inputIsNeverOverwrittenEvenWithForce() throws Exception {
+        generateKeys();
+        Files.writeString(dir.resolve("in.txt"), "precious");
+
+        assertEquals(2, run("-encrypt", "-f", file("pub.key"), file("in.txt"), file("in.txt")));
+        assertEquals(2, run("-copy", "--force", file("in.txt"), file("in.txt")));
+
+        assertTrue(errText().contains("the same file"));
+        assertEquals("precious", Files.readString(dir.resolve("in.txt")));
+    }
+
+    @Test
+    void forceReplacesKeysAndKeepsThePrivateKeyOwnerOnly() throws Exception {
+        generateKeys();
+        byte[] before = Files.readAllBytes(dir.resolve("priv.key"));
+
+        assertEquals(0, run("-genkeys", "-f", file("priv.key"), file("pub.key")));
+
+        assertFalse(java.util.Arrays.equals(before, Files.readAllBytes(dir.resolve("priv.key"))));
+        if (FileSystems.getDefault().supportedFileAttributeViews().contains("posix")) {
+            assertEquals("rw-------",
+                PosixFilePermissions.toString(Files.getPosixFilePermissions(dir.resolve("priv.key"))));
+        }
+    }
+
+    @Test
+    void helpNamesTheForceOption() {
+        assertEquals(0, run("-h"));
+
+        assertTrue(outText().contains("-f, --force"));
+        assertTrue(outText().contains("Overwrite existing files"));
+    }
+
+    @Test
     void missingInputIsReportedAndLeavesNothingBehind() throws Exception {
         assertEquals(2, run("-copy", file("missing.txt"), file("out.txt")));
 
