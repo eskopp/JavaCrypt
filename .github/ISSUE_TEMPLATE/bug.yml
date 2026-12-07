@@ -37,7 +37,7 @@ body:
     attributes:
       label: JavaCrypt version
       description: The release you downloaded, or the commit if you built it yourself.
-      placeholder: v2.1.0
+      placeholder: v3.0.0
     validations:
       required: true
   - type: input
