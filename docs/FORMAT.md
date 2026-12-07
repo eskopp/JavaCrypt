@@ -25,11 +25,11 @@ All numbers are unsigned and big-endian.
 | wrapped key | `L` bytes | the 32 bytes of the AES key, encrypted with RSA-OAEP, so the input of the RSA operation is exactly these 32 bytes |
 | nonce prefix | 7 bytes | random, new for every file |
 
-The wrapped key is RSA-OAEP with SHA-256 as hash and as MGF1 hash and an empty label. Its length equals the length of the RSA modulus, for example 384 bytes for a 3072 bit key.
+The wrapped key is RSA-OAEP with SHA-256 as hash and as MGF1 hash and an empty label. Its length is the length of the RSA modulus in bytes, rounded up: for a modulus of `n` bits that is the smallest whole number of bytes that holds `n` bits, so 384 bytes for 3072 bits and 385 bytes for 3073 bits. The header has 20 + `L` bytes, 404 for a 3072 bit key.
 
 ## Chunks
 
-The plaintext is split into chunks of the chunk size. Every chunk except the last has exactly that size. The last chunk has between 0 and the chunk size bytes. If the length of the plaintext is a multiple of the chunk size, the last chunk is a full chunk and no empty chunk follows. An empty file has one last chunk without plaintext.
+The plaintext is split into chunks of the chunk size. Every chunk except the last has exactly that size. The last chunk has between 0 and the chunk size bytes. If the length of the plaintext is a multiple of the chunk size, the last chunk is a full chunk and no empty chunk follows. An empty file has one last chunk without plaintext. An empty last chunk is only valid as the first and only chunk, so it never follows another chunk.
 
 Each chunk is encrypted with AES-256-GCM, a 128 bit tag and these inputs:
 
@@ -39,7 +39,17 @@ Each chunk is encrypted with AES-256-GCM, a 128 bit tag and these inputs:
 
 A stored chunk is the ciphertext followed by the 16 byte tag, so a full chunk takes the chunk size plus 16 bytes.
 
-A reader finds the last chunk by looking for the end of the file after the chunk. A chunk that is followed by more data is decrypted as not last, the chunk at the end of the file as last.
+A reader finds the last chunk by looking for the end of the file after the chunk. A chunk that is followed by more data is decrypted as not last, the chunk at the end of the file as last. A short read from a stream does not mean the end of the file: a reader collects bytes until it has a complete stored chunk or the end of the file is reached.
+
+Examples of the nonce, with the nonce prefix `01 02 03 04 05 06 07`:
+
+| Index | Last | Nonce |
+|---|---|---|
+| 0 | no | `01020304050607 00000000 00` |
+| 1 | no | `01020304050607 00000001 00` |
+| 258 | yes | `01020304050607 00000102 01` |
+| 2147483648 | no | `01020304050607 80000000 00` |
+| 4294967295 | yes | `01020304050607 ffffffff 01` |
 
 ## What this gives
 
@@ -61,17 +71,18 @@ A reader finds the last chunk by looking for the end of the file after the chunk
 - **Private key:** PEM with the label `PRIVATE KEY`, content PKCS#8 (RFC 5958), not encrypted. JavaCrypt creates the file so that only its owner can read it, where the system supports that (permissions `600` on Linux and macOS). On Windows the permissions of the directory apply, so the file should be put in a protected place.
 - **Public key:** PEM with the label `PUBLIC KEY`, content X.509 SubjectPublicKeyInfo (RFC 5280).
 - PEM follows RFC 7468 with Base64 lines of 64 characters. `openssl` can read both files.
-- The key algorithm is RSA. JavaCrypt generates 3072 bit keys. A writer refuses to encrypt for a key shorter than 3072 bits.
+- The key algorithm is RSA. JavaCrypt generates 3072 bit keys. A writer refuses to encrypt for a key shorter than 3072 bits or longer than 8192 bits, because a reader accepts a wrapped key of at most 1024 bytes.
 
 ## Rules for a reader
 
 A reader checks the header before it reads data and reports a clear error without creating the output file:
 
 - Wrong magic: the file is not a JavaCrypt file.
-- A format version it does not know: the file was written by a newer JavaCrypt, and the error names the version.
+- A format version above the highest one it knows: the file was written by a newer JavaCrypt, and the error names the version. Version 0 is never used and is rejected as unsupported.
 - A chunk size below 1 or above 1048576, or a wrapped key length of 0 or above 1024: the header is invalid. This keeps a damaged header from allocating a huge buffer.
 - A wrapped key length that is not the length of the modulus of the private key: the key does not match the file, or the file is damaged. The length of a wrapped key is always the length of the RSA modulus.
 - A file that ends inside the header, or inside a chunk shorter than a tag: the file is truncated.
+- An empty last chunk that follows another chunk: the file is invalid.
 - A chunk whose tag does not match: the file is damaged or the key is wrong. These two cases cannot be told apart.
 - A wrapped key that cannot be decrypted: the key does not match the file, or the file is damaged. These two cases cannot be told apart either.
 

@@ -4,9 +4,14 @@ All notable changes to JavaCrypt are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Fixed
+
+- Encrypting for an RSA key above 8192 bits wrote a file that could not be decrypted, because a reader accepts a wrapped key of at most 1024 bytes. Such keys are refused now.
+
 ### Changed
 
-- `docs/FORMAT.md` says exactly which bytes are encrypted with RSA and that the chunk index is big-endian, and names the example files as test data for other implementations.
+- A file with an empty last chunk after other chunks is rejected. The format document always said such a chunk does not exist, and the writer never makes one.
+- `docs/FORMAT.md` says exactly which bytes are encrypted with RSA, that the chunk index is big-endian, how long the wrapped key is, how the end of a stream is found and how version 0 is treated. It has examples of the nonce and names the example files as test data for other implementations.
 
 ## [3.0.0] - 2026-12-07
 

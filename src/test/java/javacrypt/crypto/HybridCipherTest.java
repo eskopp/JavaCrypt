@@ -8,14 +8,25 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
+import java.math.BigInteger;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.InvalidKeyException;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
+import java.security.KeyFactory;
 import java.security.PrivateKey;
+import java.security.interfaces.RSAPublicKey;
+import java.security.spec.MGF1ParameterSpec;
+import java.security.spec.RSAPublicKeySpec;
 import java.util.Arrays;
+import java.util.HexFormat;
 import java.util.Random;
+import javax.crypto.Cipher;
+import javax.crypto.spec.GCMParameterSpec;
+import javax.crypto.spec.OAEPParameterSpec;
+import javax.crypto.spec.PSource;
+import javax.crypto.spec.SecretKeySpec;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -218,6 +229,105 @@ class HybridCipherTest {
 
         assertThrows(InvalidKeyException.class, () -> HybridCipher.encrypt(
             new ByteArrayInputStream(new byte[1]), new ByteArrayOutputStream(), small.getPublic()));
+    }
+
+    private static RSAPublicKey publicKeyOfBits(int bits) throws Exception {
+        BigInteger modulus = BigInteger.ONE.shiftLeft(bits - 1).setBit(0);
+        return (RSAPublicKey) KeyFactory.getInstance("RSA")
+            .generatePublic(new RSAPublicKeySpec(modulus, BigInteger.valueOf(65537)));
+    }
+
+    @Test
+    void keyAboveTheLimitOfTheReaderIsRefused() throws Exception {
+        RSAPublicKey tooLong = publicKeyOfBits(HybridCipher.MAX_RSA_BITS + 1);
+
+        InvalidKeyException e = assertThrows(InvalidKeyException.class, () -> HybridCipher.encrypt(
+            new ByteArrayInputStream(new byte[1]), new ByteArrayOutputStream(), tooLong));
+
+        assertTrue(e.getMessage().contains("3072 to 8192 bits"));
+    }
+
+    @Test
+    void keyOfExactlyTheLimitIsAcceptedAndTheWrappedKeyHasThe1024BytesTheReaderAllows() throws Exception {
+        RSAPublicKey limit = publicKeyOfBits(HybridCipher.MAX_RSA_BITS);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+
+        HybridCipher.encrypt(new ByteArrayInputStream(new byte[1]), out, limit);
+
+        assertEquals(1024, ByteBuffer.wrap(out.toByteArray()).getShort(11) & 0xFFFF);
+    }
+
+    @Test
+    void oddKeySizeGetsARoundedUpWrappedKey() throws Exception {
+        KeyPair odd = generate(3073);
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] plain = randomBytes(10);
+
+        HybridCipher.encrypt(new ByteArrayInputStream(plain), out, odd.getPublic());
+
+        assertEquals(385, ByteBuffer.wrap(out.toByteArray()).getShort(11) & 0xFFFF);
+        assertArrayEquals(plain, decrypt(out.toByteArray(), odd.getPrivate()));
+    }
+
+    // a file written by hand after the specification, so that files can be made that the writer never makes
+    private static byte[] handMadeFile(int chunkSize, byte[]... chunks) throws Exception {
+        byte[] aesKey = new byte[32];
+        byte[] prefix = new byte[7];
+        new Random(5).nextBytes(aesKey);
+        new Random(6).nextBytes(prefix);
+        Cipher rsa = Cipher.getInstance("RSA/ECB/OAEPWithSHA-256AndMGF1Padding");
+        rsa.init(Cipher.ENCRYPT_MODE, keys.getPublic(), new OAEPParameterSpec("SHA-256", "MGF1",
+            MGF1ParameterSpec.SHA256, PSource.PSpecified.DEFAULT));
+        byte[] wrapped = rsa.doFinal(aesKey);
+        ByteBuffer header = ByteBuffer.allocate(20 + wrapped.length);
+        header.put("JCRYPT".getBytes(StandardCharsets.US_ASCII)).put((byte) 1).putInt(chunkSize)
+            .putShort((short) wrapped.length).put(wrapped).put(prefix);
+
+        ByteArrayOutputStream file = new ByteArrayOutputStream();
+        file.write(header.array());
+        for (int i = 0; i < chunks.length; i++) {
+            Cipher gcm = Cipher.getInstance("AES/GCM/NoPadding");
+            gcm.init(Cipher.ENCRYPT_MODE, new SecretKeySpec(aesKey, "AES"),
+                new GCMParameterSpec(128, HybridCipher.nonce(prefix, i, i == chunks.length - 1)));
+            gcm.updateAAD(header.array());
+            file.write(gcm.doFinal(chunks[i]));
+        }
+        return file.toByteArray();
+    }
+
+    @Test
+    void handMadeFilesFollowingTheSpecificationDecrypt() throws Exception {
+        byte[] block = randomBytes(64);
+
+        assertArrayEquals(block, decrypt(handMadeFile(64, block)));
+        assertArrayEquals(new byte[0], decrypt(handMadeFile(64, new byte[0])));
+    }
+
+    @Test
+    void emptyLastChunkAfterAFullChunkIsRejected() throws Exception {
+        byte[] file = handMadeFile(64, randomBytes(64), new byte[0]);
+
+        assertTrue(rejected(file).getMessage().contains("empty last chunk"));
+    }
+
+    @Test
+    void shortChunkInTheMiddleIsRejected() throws Exception {
+        byte[] file = handMadeFile(64, randomBytes(64), randomBytes(5), randomBytes(64));
+
+        assertTrue(rejected(file).getMessage().contains("damaged"));
+    }
+
+    @Test
+    void nonceFollowsTheSpecification() {
+        byte[] prefix = {1, 2, 3, 4, 5, 6, 7};
+
+        assertEquals("01020304050607" + "00000000" + "00", HexFormat.of().formatHex(HybridCipher.nonce(prefix, 0, false)));
+        assertEquals("01020304050607" + "00000001" + "00", HexFormat.of().formatHex(HybridCipher.nonce(prefix, 1, false)));
+        assertEquals("01020304050607" + "00000102" + "01", HexFormat.of().formatHex(HybridCipher.nonce(prefix, 258, true)));
+        assertEquals("01020304050607" + "80000000" + "00",
+            HexFormat.of().formatHex(HybridCipher.nonce(prefix, 2147483648L, false)));
+        assertEquals("01020304050607" + "ffffffff" + "01",
+            HexFormat.of().formatHex(HybridCipher.nonce(prefix, 4294967295L, true)));
     }
 
     @Test
