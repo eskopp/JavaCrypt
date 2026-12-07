@@ -1,0 +1,67 @@
+# Changelog
+
+All notable changes to JavaCrypt are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
+
+## [Unreleased]
+
+### Added
+
+- `-h` and `--help` print the commands, the default file names and an example. An unknown command is named in the error message.
+- Coloured output in a terminal. `NO_COLOR` turns it off, and it is never used for redirected output.
+- Exit code `2` when a command fails (`1` stays for wrong usage).
+- Clear error messages when a key file is the wrong kind of key or no key file at all.
+- `SECURITY.md`, a Codecov coverage badge, issue forms and a description of how to build without Maven.
+
+### Changed
+
+- Each command prints one result line, for example `Encrypted a.txt -> a.enc (27 bytes in, 128 bytes out)`, instead of class names and a byte counter.
+- The license is MIT again, as in the first release.
+- The main class is named `JavaCryptMain` instead of `MyCryptMain`.
+
+### Fixed
+
+- Errors were printed but swallowed, and the program still exited with code 0. Failures are now reported and exit with code 2.
+- A failed run left a partial output file or overwrote an existing one. The output is written to a temporary file and moved into place on success.
+- The cipher was initialised again for every block.
+- The byte counter overflowed for input above 2 GiB and showed a negative size.
+
+### Security
+
+- Key files are loaded through an allowlist of key classes, so a manipulated key file can no longer make the JVM instantiate other classes.
+
+The known limitations of the encryption itself are described in [SECURITY.md](SECURITY.md).
+
+## [2.0.1] - 2026-07-15
+
+### Changed
+
+- The README was rewritten and the order of the private and public key arguments in the key generation example was corrected.
+
+### Removed
+
+- The pointless dummy word argument of `-copy`.
+
+### Fixed
+
+- A padding bug when processing the blocks of a file.
+
+## [2.0.0] - 2026-07-15
+
+### Changed
+
+- The build uses Maven with the Maven Wrapper instead of a Makefile.
+- The tests run on Linux, Windows and macOS with several JDK versions, and the release gets one JAR per tested JDK.
+- The license was changed to GPLv3.
+
+### Removed
+
+- The Makefile and the shell-script variant of the build, and the outdated UML diagram.
+
+## [1.0.4] - 2023-11-19
+
+First release on GitHub, the state of the project when it was uploaded, under the MIT license.
+
+[Unreleased]: https://github.com/eskopp/JavaCrypt/compare/v2.0.1...main
+[2.0.1]: https://github.com/eskopp/JavaCrypt/compare/v2.0.0...v2.0.1
+[2.0.0]: https://github.com/eskopp/JavaCrypt/compare/v1.0.4...v2.0.0
+[1.0.4]: https://github.com/eskopp/JavaCrypt/releases/tag/v1.0.4
