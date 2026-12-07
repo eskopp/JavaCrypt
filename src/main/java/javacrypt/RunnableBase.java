@@ -5,6 +5,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.security.*;
+import java.security.interfaces.RSAPrivateKey;
+import java.security.interfaces.RSAPublicKey;
 import java.util.Arrays;
 import javax.crypto.Cipher;
 
@@ -12,6 +14,27 @@ import javax.crypto.Cipher;
 public abstract class RunnableBase implements RunnableInterface {
     public static final String CRYPTO_ALGORITHMUS = "RSA";
     public static final int KEY_LENGTH = 1024;
+
+    private static final int MAX_KEY_FILE_BYTES = 65536;
+
+    // a serialized RSA key is a KeyRep holding byte arrays and, once resolved, an RSA key; nothing else may be built
+    private static ObjectInputFilter.Status checkKeyClass(ObjectInputFilter.FilterInfo info) {
+        Class<?> type = info.serialClass();
+        if (info.streamBytes() > MAX_KEY_FILE_BYTES) {
+            return ObjectInputFilter.Status.REJECTED;
+        }
+        if (type == null) {
+            return ObjectInputFilter.Status.UNDECIDED;
+        }
+        boolean allowed = type == KeyRep.class
+            || type == KeyRep.Type.class
+            || type == Enum.class
+            || type == String.class
+            || type == byte[].class
+            || RSAPublicKey.class.isAssignableFrom(type)
+            || RSAPrivateKey.class.isAssignableFrom(type);
+        return allowed ? ObjectInputFilter.Status.ALLOWED : ObjectInputFilter.Status.REJECTED;
+    }
 
     abstract public byte[] crypt(byte[] text, Key key, Cipher cipher) throws Exception;
 
@@ -23,8 +46,9 @@ public abstract class RunnableBase implements RunnableInterface {
         Object key;
         try (FileInputStream in = new FileInputStream(keyFile);
              ObjectInputStream ois = new ObjectInputStream(in)) {
+            ois.setObjectInputFilter(RunnableBase::checkKeyClass);
             key = ois.readObject();
-        } catch (StreamCorruptedException e) {
+        } catch (StreamCorruptedException | InvalidClassException e) {
             throw new IOException(keyFile + " is not a JavaCrypt key file", e);
         }
         if (!type.isInstance(key)) {
