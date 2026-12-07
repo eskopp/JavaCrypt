@@ -6,10 +6,10 @@
 A small command-line tool for RSA file encryption, decryption, key generation, and plain file copying.
 
 > [!NOTE]
-> [v1.0.4](https://github.com/eskopp/JavaCrypt/releases/tag/v1.0.4) (commit [`c9121e8`](https://github.com/eskopp/JavaCrypt/commit/c9121e8198add0c8276bff824c596c7627b6a32d), 19 November 2023) is the release submitted as my Abitur exam project. Everything after that is just bugfixes and small adjustments.
+> JavaCrypt is my project for the seminar course (Seminarfach) of the Abitur. I wrote it in 2018 and finished it by 1 April 2018. I only put it on GitHub in November 2023, so the dates in the history are from then. [v1.0.4](https://github.com/eskopp/JavaCrypt/releases/tag/v1.0.4) (commit [`c9121e8`](https://github.com/eskopp/JavaCrypt/commit/c9121e8198add0c8276bff824c596c7627b6a32d), 19 November 2023) is the first release and the version I submitted. Everything after that is just bugfixes and small adjustments.
 
 > [!WARNING]
-> JavaCrypt is a demo, not a secure tool. It was written for a seminar course (Seminarfach) at school as part of the Abitur and is not meant for production or for protecting real data. Among other things, it encrypts every block directly with 1024-bit RSA, which is too weak and slow for real use, and it stores keys as serialized Java objects, which is not a safe format. I extend the project when I have time.
+> JavaCrypt is a demo, not a secure tool. It is a school project from 2018 and is not meant for production or for protecting real data. Among other things, it encrypts every block directly with 1024-bit RSA, which is too weak and slow for real use, and it stores keys as serialized Java objects, which is not a safe format. I extend the project when I have time.
 
 ## Install Java
 
