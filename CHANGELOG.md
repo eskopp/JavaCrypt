@@ -4,6 +4,18 @@ All notable changes to JavaCrypt are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** files are encrypted in a new format. A random AES-256 key per file is wrapped with RSA-OAEP (SHA-256) and the data is encrypted in chunks with AES-256-GCM, see `docs/FORMAT.md`. Truncated, extended, reordered or changed files are detected, and a failed decryption leaves no output file. Files and keys of version 2.x are not supported, use version 2.1.0 for them.
+- **Breaking:** keys are PEM files (PKCS#8 and X.509) with 3072 bits instead of serialized Java objects with 1024 bits.
+- `-genkeys` does not overwrite existing files. The private key file is created readable by its owner only on Linux and macOS, version 2.x created it readable by everyone.
+- A command with too many arguments fails with exit code 1.
+- Error messages for missing, existing and unreadable files name the file.
+
+### Removed
+
+- The serialization of keys and the reflection-based creation of commands.
+
 ## [2.1.0] - 2026-12-07
 
 ### Added

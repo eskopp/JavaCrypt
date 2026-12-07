@@ -1,26 +1,33 @@
 package javacrypt;
 
+import java.nio.file.AccessDeniedException;
+import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.NoSuchFileException;
 import java.util.Arrays;
 import java.util.List;
 
-/** Entry point: maps the command-line switch to a command and returns the exit code. */
+/** Entry point: runs the command named by the first argument and returns the exit code. */
 public class JavaCryptMain {
     private static final String JAR = "java -jar JavaCrypt.jar";
 
-    private record Command(String name, String arguments, String description, String className, String defaults) {
+    @FunctionalInterface
+    private interface Action {
+        void run(List<String> args) throws Exception;
+    }
+
+    private record Command(String name, String arguments, int maxArguments, String description, String defaults,
+            Action action) {
     }
 
     private static final List<Command> COMMANDS = List.of(
-        new Command("-genkeys", "[priv_keyfile] [pub_keyfile]", "Generate an RSA key pair",
-            "javacrypt.RunGenKeys", RunGenKeys.DEFAULT_FILE_PRIV + " " + RunGenKeys.DEFAULT_FILE_PUB),
-        new Command("-encrypt", "[pub_keyfile] [ifile] [ofile]", "Encrypt a file with a public key",
-            "javacrypt.RunEncrypt",
-            RunEncrypt.DEFAULT_KEY_FILE + " " + RunEncrypt.DEFAULT_IFILE + " " + RunEncrypt.DEFAULT_OFILE),
-        new Command("-decrypt", "[priv_keyfile] [ifile] [ofile]", "Decrypt a file with a private key",
-            "javacrypt.RunDecrypt",
-            RunDecrypt.DEFAULT_KEY_FILE + " " + RunDecrypt.DEFAULT_IFILE + " " + RunDecrypt.DEFAULT_OFILE),
-        new Command("-copy", "[ifile] [ofile]", "Copy a file without encryption",
-            "javacrypt.RunCopy", RunCopy.DEFAULT_IFILE + " " + RunCopy.DEFAULT_OFILE)
+        new Command("-genkeys", "[priv_keyfile] [pub_keyfile]", 2, "Generate an RSA key pair",
+            Commands.PRIVATE_KEY + " " + Commands.PUBLIC_KEY, Commands::genKeys),
+        new Command("-encrypt", "[pub_keyfile] [ifile] [ofile]", 3, "Encrypt a file with a public key",
+            Commands.PUBLIC_KEY + " " + Commands.ENCRYPT_INPUT + " " + Commands.ENCRYPT_OUTPUT, Commands::encrypt),
+        new Command("-decrypt", "[priv_keyfile] [ifile] [ofile]", 3, "Decrypt a file with a private key",
+            Commands.PRIVATE_KEY + " " + Commands.DECRYPT_INPUT + " " + Commands.DECRYPT_OUTPUT, Commands::decrypt),
+        new Command("-copy", "[ifile] [ofile]", 2, "Copy a file without encryption",
+            Commands.COPY_INPUT + " " + Commands.COPY_OUTPUT, Commands::copy)
     );
 
     private static boolean isHelp(String arg) {
@@ -31,7 +38,7 @@ public class JavaCryptMain {
         int width = COMMANDS.stream().mapToInt(c -> (c.name() + " " + c.arguments()).length()).max().getAsInt();
         StringBuilder text = new StringBuilder();
 
-        text.append(Ansi.bold("JavaCrypt")).append(" - encrypts files with RSA. A demo, not a secure tool.\n\n");
+        text.append(Ansi.bold("JavaCrypt")).append(" - encrypts files with AES-GCM and RSA. A demo, not a secure tool.\n\n");
         text.append(Ansi.bold("Usage:")).append("\n  ").append(JAR).append(" <command> [arguments]\n\n");
 
         text.append(Ansi.bold("Commands:")).append("\n");
@@ -57,7 +64,20 @@ public class JavaCryptMain {
         return text.toString();
     }
 
-    public static void main(String[] args) throws Exception {
+    private static String describe(Exception e) {
+        if (e instanceof NoSuchFileException missing) {
+            return missing.getFile() + " does not exist";
+        }
+        if (e instanceof FileAlreadyExistsException existing) {
+            return existing.getFile() + " already exists";
+        }
+        if (e instanceof AccessDeniedException denied) {
+            return denied.getFile() + ": permission denied";
+        }
+        return e.getMessage() != null ? e.getMessage() : e.toString();
+    }
+
+    public static void main(String[] args) {
         int exitCode = execute(args);
         if (exitCode != 0) {
             System.exit(exitCode);
@@ -65,16 +85,15 @@ public class JavaCryptMain {
     }
 
     /** Returns 0 on success, 1 for wrong usage and 2 if the command failed. */
-    static int execute(String[] args) throws Exception {
+    static int execute(String[] args) {
         if (args.length > 0 && isHelp(args[0])) {
             System.out.println(helpText());
             return 0;
         }
 
-        RunnableKeyValueFactory factory = new RunnableKeyValueFactory(
-            COMMANDS.stream().map(c -> new String[]{c.name(), c.className()}).toArray(String[][]::new));
-
-        if (args.length == 0 || !factory.containsKey(args[0])) {
+        Command command = args.length == 0 ? null
+            : COMMANDS.stream().filter(c -> c.name().equals(args[0])).findFirst().orElse(null);
+        if (command == null) {
             if (args.length > 0) {
                 System.err.println(Ansi.red("Error:") + " unknown command '" + args[0] + "'\n");
             }
@@ -83,12 +102,16 @@ public class JavaCryptMain {
         }
 
         List<String> commandArgs = Arrays.asList(args).subList(1, args.length);
-        RunnableInterface command = factory.getInstanceFromKey(args[0]);
+        if (commandArgs.size() > command.maxArguments()) {
+            System.err.println(Ansi.red("Error:") + " " + command.name() + " takes at most " + command.maxArguments()
+                + " arguments: " + command.name() + " " + command.arguments());
+            return 1;
+        }
 
         try {
-            command.run(commandArgs);
+            command.action().run(commandArgs);
         } catch (Exception e) {
-            System.err.println(Ansi.red("Error:") + " " + (e.getMessage() != null ? e.getMessage() : e));
+            System.err.println(Ansi.red("Error:") + " " + describe(e));
             return 2;
         }
 
