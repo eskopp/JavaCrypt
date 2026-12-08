@@ -62,9 +62,9 @@
 
 \tikzset{
   cls/.style={rectangle split, rectangle split parts=2, draw=#1, fill=#1!6, rectangle split part fill={#1!25, #1!6},
-              text width=3.2cm, font=\tiny, inner sep=2.2pt, align=left},
+              text width=3.3cm, font=\scriptsize, inner sep=3pt, align=left, rounded corners=3pt, line width=0.7pt},
   cls/.default=TUIl-blue,
-  uses/.style={dashed, thick, -{Latex[open, length=2mm]}, TUIl-blue!80}
+  uses/.style={dashed, thick, -{Latex[open, length=2.4mm]}, TUIl-blue!80}
 }
 
 \setbeamercolor{block title alerted}{fg=white,bg=TUIl-orange}
@@ -423,17 +423,17 @@ Encrypting 42%
   \frametitle{The classes}
   \framesubtitle{A simple class diagram}
   \centering
-  \resizebox{!}{4.9cm}{%
+  \resizebox{!}{4.7cm}{%
   \begin{tikzpicture}[>=stealth]
-    \node[cls=TUIl-orange] (main) at (1.85,0) {\textbf{JavaCryptMain}\nodepart{second}+ main(args)\\ $\sim$ execute(args)};
-    \node[cls=TUIl-orange] (cmd) at (5.55,0) {\textbf{Commands}\nodepart{second}$\sim$ genKeys, encrypt\\ $\sim$ decrypt, copy};
-    \node[cls=TUIl-orange] (ansi) at (9.25,0) {\textbf{Ansi}\nodepart{second}$\sim$ bold, green, red\\ $\sim$ yellow, cyan};
-    \node[cls=TUIl-blue] (cipher) at (0,-2.4) {\textbf{HybridCipher}\nodepart{second}+ encrypt(in, out, key)\\ + decrypt(in, out, key)};
-    \node[cls=TUIl-green] (keys) at (3.7,-2.4) {\textbf{PemKeys}\nodepart{second}+ generate()\\ + readPublic, readPrivate\\ + writePublic, writePrivate};
-    \node[cls=TUIl-grey!70!black] (proc) at (7.4,-2.4) {\textbf{FileProcessor}\nodepart{second}+ process(source, target,\\ \hspace{3mm}overwrite, operation)};
-    \node[cls=TUIl-grey!70!black] (prog) at (11.1,-2.4) {\textbf{ProgressInputStream}\nodepart{second}{\itshape extends} FilterInputStream\\ + read()};
-    \node[cls=TUIl-blue] (exf) at (0,-4.5) {\textbf{InvalidFileException}\nodepart{second}{\itshape extends} IOException};
-    \node[cls=TUIl-green] (exk) at (3.7,-4.5) {\textbf{InvalidKeyFileException}\nodepart{second}{\itshape extends} IOException};
+    \node[cls=TUIl-orange] (main) at (1.95,0) {\textbf{JavaCryptMain}\nodepart{second}+ main(args)\\ $\sim$ execute(args)};
+    \node[cls=TUIl-orange] (cmd) at (5.85,0) {\textbf{Commands}\nodepart{second}$\sim$ genKeys, encrypt\\ $\sim$ decrypt, copy};
+    \node[cls=TUIl-orange] (ansi) at (9.75,0) {\textbf{Ansi}\nodepart{second}$\sim$ bold, green, red\\ $\sim$ yellow, cyan};
+    \node[cls=TUIl-blue] (cipher) at (0,-2.6) {\textbf{HybridCipher}\nodepart{second}+ encrypt(in, out, key)\\ + decrypt(in, out, key)};
+    \node[cls=TUIl-green] (keys) at (3.9,-2.6) {\textbf{PemKeys}\nodepart{second}+ generate()\\ + readPublic, readPrivate\\ + writePublic, writePrivate};
+    \node[cls=TUIl-grey!70!black] (proc) at (7.8,-2.6) {\textbf{FileProcessor}\nodepart{second}+ process(source, target,\\ \hspace{3mm}overwrite, operation)};
+    \node[cls=TUIl-grey!70!black] (prog) at (11.7,-2.6) {\textbf{ProgressInputStream}\nodepart{second}{\itshape extends} FilterInputStream\\ + read()};
+    \node[cls=TUIl-blue] (exf) at (0,-4.9) {\textbf{InvalidFileException}\nodepart{second}{\itshape extends} IOException};
+    \node[cls=TUIl-green] (exk) at (3.9,-4.9) {\textbf{InvalidKeyFileException}\nodepart{second}{\itshape extends} IOException};
     \draw[uses] (main) -- (cmd);
     \draw[uses] (cmd) -- (ansi);
     \draw[uses] (cmd.south) ++(-1.2,0) -- (cipher.north);
