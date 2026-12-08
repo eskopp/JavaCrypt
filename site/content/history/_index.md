@@ -4,15 +4,17 @@ aliases:
   - /geschichte/
 ---
 
-JavaCrypt began as a project in the seminar course (Seminarfach) of the Abitur. According to its author it was written in 2018 and finished by 1 April 2018. It was only published on GitHub in November 2023, so the dates in the history come from then and not from when it was written.
+JavaCrypt is the practical part of a seminar paper (Seminarfacharbeit) on cryptology that was written for the Abitur in 2018. The paper was handed in in February 2018 and presented in March 2018. The written paper and earlier states of the code have not been found. The code was only published on GitHub in November 2023, so the dates in the history come from then and not from when it was written.
 
 ## Milestones
 
 | When | What happened |
 |---|---|
-| 2018 | The project is written in the seminar course of the Abitur (according to the author, finished by 1 April 2018). |
+| February 2018 | The seminar paper on cryptology is handed in, JavaCrypt is its practical part. |
+| March 2018 | The seminar papers are presented. |
 | 19 November 2023 | First publication on GitHub, version 1.0.4 under the MIT license. It stays unchanged as a tag and a release. |
-| July 2026 | Version 2.0: Maven instead of a Makefile, tests on Linux, Windows and macOS, GPLv3. |
+| July 2026 | Version 2.0: Maven instead of a Makefile, a build on Linux, Windows and macOS, GPLv3. |
+| October 2026 | JUnit tests, and `-encrypt` works for files above 117 bytes. |
 | 7 December 2026 | Version 2.1: help, colours, exit codes and the MIT license again. |
 | 7 December 2026 | Version 3.0: new encryption with AES-GCM and RSA-OAEP, a documented file format, PEM keys and protection against overwriting. |
 | 7 December 2026 | Version 3.0.1: a fix for very large RSA keys and a more exact specification. |
@@ -21,7 +23,7 @@ The details are in the [changelog](../docs/changelog/).
 
 ## What was different before
 
-Up to version 2 every block of a file was encrypted on its own with 1024 bit RSA, and nothing checked that a file was genuine. Keys were stored as serialized Java objects. That was a sensible start for a school project, but it was not secure. Version 3 replaces both. Files and keys from versions before 3 cannot be used with version 3, for those there is [version 2.1.0](https://github.com/eskopp/JavaCrypt/releases/tag/v2.1.0).
+Up to version 2 every block of a file was encrypted on its own with 1024 bit RSA, and nothing checked that a file was genuine. In the published version 1.0.4 `-encrypt` even accepted only files up to 117 bytes, one RSA block minus the padding, and usually reported errors with exit code 0. Keys were stored as serialized Java objects. That was a sensible start for a school project, but it was not secure. Version 3 replaces both. Files and keys from versions before 3 cannot be used with version 3, for those there is [version 2.1.0](https://github.com/eskopp/JavaCrypt/releases/tag/v2.1.0).
 
 ## The old class diagram
 
