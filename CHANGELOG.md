@@ -56,7 +56,7 @@ All notable changes to JavaCrypt are listed here. The format follows [Keep a Cha
 
 ### Fixed
 
-- `-encrypt` accepted only files up to 117 bytes, one RSA block of a 1024 bit key minus the padding, and refused larger files. It handles files of any size now.
+- `-encrypt` accepted only files up to 117 bytes, one RSA block of a 1024 bit key minus the padding, and refused larger files. It processes larger files block by block now.
 - Errors were printed but swallowed, and the program still exited with code 0. Failures are now reported and exit with code 2.
 - A failed run left a partial output file or overwrote an existing one. The output is written to a temporary file and moved into place on success.
 - The cipher was initialised again for every block.

@@ -4,7 +4,7 @@ aliases:
   - /geschichte/
 ---
 
-JavaCrypt is the practical part of a seminar paper (Seminarfacharbeit) on cryptology that was written for the Abitur in 2018. The paper was handed in in February 2018 and presented in March 2018. The written paper and earlier states of the code have not been found. The code was only published on GitHub in November 2023, so the dates in the history come from then and not from when it was written.
+JavaCrypt is the practical part of a seminar paper (Seminarfacharbeit) on cryptology that was written for the Abitur in 2018. The paper was handed in in February 2018 and presented in March 2018. The written paper and earlier states of the code have not been found. The code was only published on GitHub in November 2023, so the dates in the history come from then and not from when it was written. A personal account of the seminar paper is in a [blog post](https://erikskopp.de/posts/javacrypt/) (in German).
 
 ## Milestones
 
