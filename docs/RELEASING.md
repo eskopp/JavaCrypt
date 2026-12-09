@@ -27,6 +27,10 @@ Besides the jars, the workflow builds a portable Windows package for x64 and arm
 
 The workflow `.github/workflows/winget.yml` then makes the WinGet manifests from the **published** zip files (`scripts/winget-manifests.sh`), checks their checksums against the download URLs, validates them with `winget validate`, installs the package with WinGet on Windows (x64 must pass, arm64 is reported but may fail) and opens a pull request to [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) from the fork `eskopp/winget-pkgs` (`scripts/winget-submit.sh`). It opens nothing if the version is already in the repository, if a newer one is, if the version is a prerelease or if a pull request for the package is already open. No other job waits for the Windows packages or for WinGet, so a failure there stops neither the jars nor Homebrew. Microsoft reviews and merges the pull request, which can take days. Microsoft scans every submitted package, and an executable that is not code-signed can be flagged, then the pull request is not accepted.
 
+### Not verified yet
+
+The submission has not run for a release. In a trial in the CI, `winget install --manifest` of the unsigned Windows package stopped with "Archive scan detected malware", and the cause was not investigated. The install job of `winget.yml` must pass before anything is submitted, so a release may stop there. If it does, find the cause before anything is submitted; the check is not switched off. Whether WinGet installs the whole folder of the zip (launcher, `app` and `runtime`) for a portable package is also checked only by that install job.
+
 ### WinGet: set up once
 
 1. The fork `eskopp/winget-pkgs` of `microsoft/winget-pkgs` exists.

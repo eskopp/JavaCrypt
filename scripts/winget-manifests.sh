@@ -10,7 +10,7 @@ out="$3"
 
 id="Eskopp.JavaCrypt"
 repository="eskopp/JavaCrypt"
-base="${WINGET_BASE_URL:-https://github.com/${repository}/releases/download/v${version}}"
+base="https://github.com/${repository}/releases/download/v${version}"
 schema="https://aka.ms/winget-manifest"
 manifest_version="1.10.0"
 
