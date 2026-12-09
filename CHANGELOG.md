@@ -10,6 +10,10 @@ All notable changes to JavaCrypt are listed here. The format follows [Keep a Cha
 
 - The Windows packages have a smaller Java runtime with only `java.base`, which is all the program needs. The runtime of 3.1.0 had the whole JDK, and its file `ct.sym` made the archive scan of WinGet report malware, so the package could not be installed with WinGet. The package test now checks that `ct.sym` is not in the package. The jars are the same as in 3.1.0.
 
+### Changed
+
+- The release workflow no longer submits the release to WinGet. With the smaller runtime the package installs, but the installed program does not start, because the launcher does not work through the link that WinGet makes. The README and `docs/RELEASING.md` say what was found.
+
 ## [3.1.0] - 2026-12-09
 
 ### Changed

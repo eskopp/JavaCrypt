@@ -36,16 +36,9 @@ nix profile install github:eskopp/JavaCrypt
 
 The build checks the program with a short encrypt and decrypt run, the unit tests run in the Maven build of the CI. The flake pins `nixpkgs` in `flake.lock`, update the pin with `nix flake update` in a pull request. It is **not** in nixpkgs, and macOS Intel is not covered.
 
-## Install with WinGet (Windows)
+## Windows package
 
-The release has portable Windows packages with their own Java runtime, for x64 and arm64. Once the package is in the WinGet repository, this installs it, and Java is not needed:
-
-```powershell
-winget install Eskopp.JavaCrypt
-javacrypt --version
-```
-
-The release workflow submits each release to WinGet automatically, and `winget install` works once Microsoft has merged the pull request. Until then, download `JavaCrypt-<version>-windows-<x64|arm64>.zip` from the release, unpack it and run `JavaCrypt.exe` in the folder. The executable is not code-signed, so Windows SmartScreen may show a warning.
+The release has portable Windows packages with their own Java runtime, for x64 and arm64, so Java is not needed. Download `JavaCrypt-<version>-windows-<x64|arm64>.zip` from the release, unpack it and run `JavaCrypt.exe` in the folder. The executable is not code-signed, so Windows SmartScreen may show a warning. There is no WinGet package, see [docs/RELEASING.md](docs/RELEASING.md).
 
 ## Install Java
 
