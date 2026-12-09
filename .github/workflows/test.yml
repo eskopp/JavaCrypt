@@ -93,3 +93,42 @@ jobs:
           echo "A failed copy must not leave an output file"
           exit 1
         fi
+
+  windows-package:
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    # The ARM64 runner is new and may have no JDK for the build. Its result is shown, but it does not fail the workflow.
+    continue-on-error: ${{ matrix.optional }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-latest, architecture: x64, optional: false }
+          - { runner: windows-11-arm, architecture: arm64, optional: true }
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v7
+
+    - name: Set up JDK
+      uses: actions/setup-java@v6.3.0
+      with:
+        distribution: 'microsoft'
+        java-version: 21
+        cache: 'maven'
+
+    - name: Build the jar
+      shell: pwsh
+      run: ./mvnw.cmd -B -DskipTests package
+
+    - name: Build the Windows package
+      shell: pwsh
+      run: |
+        $version = (./mvnw.cmd -q help:evaluate "-Dexpression=project.version" "-DforceStdout") -join ""
+        scripts/package-windows.ps1 -Version $version -Architecture ${{ matrix.architecture }}
+        "VERSION=$version" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+    - name: Test the launcher and the encryption
+      shell: pwsh
+      run: scripts/test-windows-package.ps1 -Zip "dist/JavaCrypt-$env:VERSION-windows-${{ matrix.architecture }}.zip" -Version $env:VERSION
