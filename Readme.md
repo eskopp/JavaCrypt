@@ -45,7 +45,7 @@ winget install Eskopp.JavaCrypt
 javacrypt --version
 ```
 
-The release workflow submits the package to WinGet automatically from the next release on, and Microsoft has to merge it, so `winget install` does not work yet. Until then, download `JavaCrypt-<version>-windows-<x64|arm64>.zip` from the release, unpack it and run `JavaCrypt.exe` in the folder. The executable is not code-signed, so Windows SmartScreen may show a warning.
+The release workflow submits each release to WinGet automatically, and `winget install` works once Microsoft has merged the pull request. Until then, download `JavaCrypt-<version>-windows-<x64|arm64>.zip` from the release, unpack it and run `JavaCrypt.exe` in the folder. The executable is not code-signed, so Windows SmartScreen may show a warning.
 
 ## Install Java
 

@@ -4,6 +4,8 @@ All notable changes to JavaCrypt are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [3.1.0] - 2026-12-09
+
 ### Changed
 
 - The release has portable Windows packages for x64 and arm64, built with `jpackage`: a zip with a console launcher and its own Java runtime, so no Java has to be installed. The CI builds and tests them (version, key generation, encrypting, decrypting, a changed file is refused) with no Java on the path. The jars stay as they are.
@@ -13,7 +15,7 @@ All notable changes to JavaCrypt are listed here. The format follows [Keep a Cha
 
 - A workflow `nix-install.yml` that installs each released tag through the public flake URL with `nix profile install` on Linux and macOS and compares the installed version with the tag. It checks that the flake reference resolves to the commit of the tag, can be repeated by hand with a tag, and installs the commit of a pull request for pull requests.
 - A Nix flake (`flake.nix`, `flake.lock`) that builds JavaCrypt from the source with `javac`, for Linux (x86_64, aarch64) and macOS (Apple Silicon): `nix run github:eskopp/JavaCrypt`. The CI builds and checks it. The version comes from `pom.xml`, so a release needs no change. It is not in nixpkgs.
-- An automatic submission of each release to the WinGet community repository (`Eskopp.JavaCrypt`) by the workflow `winget.yml`, which can be repeated by hand. It makes the manifests from the published Windows packages, validates them, installs the package with WinGet on Windows and opens one pull request from the fork `eskopp/winget-pkgs`. Nothing has been submitted yet, and Microsoft has to merge the pull request.
+- An automatic submission of each release to the WinGet community repository (`Eskopp.JavaCrypt`) by the workflow `winget.yml`, which can be repeated by hand. It makes the manifests from the published Windows packages, validates them, installs the package with WinGet on Windows and opens one pull request from the fork `eskopp/winget-pkgs`. Microsoft has to merge the pull request before `winget install` works.
 - A Homebrew formula in [eskopp/homebrew-tap](https://github.com/eskopp/homebrew-tap), `brew install eskopp/tap/javacrypt`. The release workflow writes it from the published jar of each release (`.github/workflows/homebrew.yml`, `scripts/homebrew-formula.sh`), and the tap installs and runs it on Linux and macOS in its CI. The workflow can be started by hand to repeat a failed update, see `docs/RELEASING.md`.
 
 ## [3.0.1] - 2026-12-07
@@ -110,7 +112,8 @@ The known limitations of the encryption itself are described in [SECURITY.md](SE
 
 First release on GitHub, the state of the project when it was uploaded, under the MIT license.
 
-[Unreleased]: https://github.com/eskopp/JavaCrypt/compare/v3.0.1...main
+[Unreleased]: https://github.com/eskopp/JavaCrypt/compare/v3.1.0...main
+[3.1.0]: https://github.com/eskopp/JavaCrypt/compare/v3.0.1...v3.1.0
 [3.0.1]: https://github.com/eskopp/JavaCrypt/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/eskopp/JavaCrypt/compare/v2.1.0...v3.0.0
 [2.1.0]: https://github.com/eskopp/JavaCrypt/compare/v2.0.1...v2.1.0
