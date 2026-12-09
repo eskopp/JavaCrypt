@@ -38,7 +38,7 @@ The build checks the program with a short encrypt and decrypt run, the unit test
 
 ## Windows package
 
-The release has portable Windows packages with their own Java runtime, for x64 and arm64, so Java is not needed. Download `JavaCrypt-<version>-windows-<x64|arm64>.zip` from the release, unpack it and run `JavaCrypt.exe` in the folder. The executable is not code-signed, so Windows SmartScreen may show a warning. There is no WinGet package, see [docs/RELEASING.md](docs/RELEASING.md).
+The release has portable Windows packages with their own Java runtime, for x64 and arm64, so Java is not needed. Download `JavaCrypt-<version>-windows-<x64|arm64>.zip` from the release, unpack it and run `JavaCrypt.exe` in the folder. The executable is not code-signed, so Windows SmartScreen may show a warning.
 
 ## Install Java
 
