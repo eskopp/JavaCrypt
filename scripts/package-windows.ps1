@@ -17,7 +17,7 @@ Copy-Item $Jar (Join-Path $staging "JavaCrypt.jar")
 # jpackage takes numbers only as the app version, so a suffix such as -rc.1 is left out
 $appVersion = ($Version -split "-")[0]
 
-# jdeps shows that the jar needs java.base only. The default runtime has the whole JDK, and its ct.sym makes the archive scan of WinGet report malware
+# jdeps shows that the jar needs java.base only. The default runtime has the whole JDK, which is much larger and has files such as ct.sym that a scanner may report
 jpackage --type app-image --name JavaCrypt --input $staging --main-jar JavaCrypt.jar `
     --main-class javacrypt.JavaCryptMain --win-console --add-modules java.base --app-version $appVersion `
     --vendor "Erik Skopp" --description "File encryption with AES-256-GCM and RSA-3072" --dest $work

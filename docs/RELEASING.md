@@ -34,17 +34,9 @@ javacrypt --version
 
 `scripts/nix-install-check.sh` makes sure that the release and not `main` is tested: the flake reference must resolve to exactly the commit of the tag (and on a tag push to the commit that started the run), and `javacrypt --version` must print `JavaCrypt <version>` of the tag. A tag that was made before the flake existed has no `flake.nix` and fails. The workflow starts on the tag and not on a published release, because a release made by the release workflow does not start a workflow on the release event. It is independent of the other jobs. To repeat it, start **Nix install** from the Actions tab with the tag, or run `gh workflow run nix-install.yml -f tag=v<version>`. For pull requests to `main` it installs the commit of the pull request and runs it.
 
-## Windows packages and WinGet
+## Windows packages
 
 Besides the jars, the workflow builds a portable Windows package for x64 and arm64 with `jpackage` (`scripts/package-windows.ps1`): a zip with a native console launcher `JavaCrypt.exe` and its own Java runtime, so no Java has to be installed. It tests the package with no Java on the path (`scripts/test-windows-package.ps1`: `--version`, key generation, encrypting, decrypting, and refusing a changed file) and attaches the zip files to the release with the same rule as the jars: a file that is already attached is never replaced. The arm64 package is built on a Windows ARM runner and may fail without stopping anything else.
-
-### WinGet
-
-There is no WinGet package, and the release workflow does not start `.github/workflows/winget.yml`. The workflow and `scripts/winget-manifests.sh` and `scripts/winget-submit.sh` stay for a later try. What was found in 3.1.0 and 3.1.1:
-
-- The runtime of 3.1.0 had the whole JDK. Its file `lib/ct.sym` made the archive scan of WinGet report malware, and the install failed. The Windows Defender scan of the same files found nothing. Since 3.1.1 the runtime has only `java.base` (found with `jdeps`), the scan passes and the package installs.
-- The installed program does not run. WinGet makes the command alias `JavaCrypt` as a symbolic link in `WinGet\Links` (also without `PortableCommandAlias` in the manifest), and the launcher of `jpackage` looks for its folder `app` next to the link and not next to the target: `Error opening ...\WinGet\Links\app\JavaCrypt.cfg`. A package made with `jpackage` needs a different layout, for example a single executable, before it can be submitted.
-- Microsoft reviews every pull request to winget-pkgs on its own, and the executable is not code-signed.
 
 ## Secret
 

@@ -133,16 +133,6 @@ jobs:
       shell: pwsh
       run: scripts/test-windows-package.ps1 -Zip "dist/JavaCrypt-$env:VERSION-windows-${{ matrix.architecture }}.zip" -Version $env:VERSION
 
-    - name: Validate the WinGet manifests
-      if: matrix.architecture == 'x64'
-      shell: pwsh
-      run: |
-        # Syntax only: the manifests are made from the package of this build, the install test runs in winget.yml for a release
-        New-Item -ItemType Directory -Path zips -Force | Out-Null
-        Copy-Item dist/*.zip zips/
-        bash scripts/winget-manifests.sh $env:VERSION zips manifests
-        winget validate --manifest manifests
-
   scripts:
     runs-on: ubuntu-latest
     steps:

@@ -4,6 +4,10 @@ All notable changes to JavaCrypt are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Removed
+
+- Everything for WinGet: the workflow `winget.yml`, its scripts and tests, and the manifest check in the CI. A package made with `jpackage` does not work as a WinGet portable package, because WinGet starts it through a symbolic link and the launcher does not find its `app` folder next to the link. The Windows zip files stay on the release.
+
 ## [3.1.1] - 2026-12-09
 
 ### Fixed
