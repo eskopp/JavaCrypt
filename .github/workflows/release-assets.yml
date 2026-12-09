@@ -131,13 +131,3 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: scripts/attach-assets.sh "${GITHUB_REF_NAME}" packages/*.zip
-
-  winget:
-    # A failing submission must not stop the other channels, so nothing needs this job
-    needs: windows-assets
-    permissions:
-      contents: read
-    uses: ./.github/workflows/winget.yml
-    with:
-      tag: ${{ github.ref_name }}
-    secrets: inherit
