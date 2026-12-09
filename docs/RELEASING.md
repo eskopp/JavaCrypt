@@ -21,6 +21,10 @@ A release is made by pushing a version tag, or by creating a release with a new 
 
 Runs for the same tag wait for each other (`concurrency`), they do not run in parallel.
 
+## Nix
+
+The flake (`flake.nix`) needs no step for a release: it reads the version from `pom.xml`, and every tag can be used with `nix run github:eskopp/JavaCrypt/<tag>`. The CI builds it on Linux and macOS. `flake.lock` pins nixpkgs and is updated by hand with `nix flake update` in a pull request.
+
 ## Windows packages and WinGet
 
 Besides the jars, the workflow builds a portable Windows package for x64 and arm64 with `jpackage` (`scripts/package-windows.ps1`): a zip with a native console launcher `JavaCrypt.exe` and its own Java runtime, so no Java has to be installed. It tests the package with no Java on the path (`scripts/test-windows-package.ps1`: `--version`, key generation, encrypting, decrypting, and refusing a changed file) and attaches the zip files to the release with the same rule as the jars: a file that is already attached is never replaced. The arm64 package is built on a Windows ARM runner and may fail without stopping anything else.

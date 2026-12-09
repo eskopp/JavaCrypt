@@ -41,3 +41,6 @@ hs_err_pid*
 /presentation/*.fls
 /presentation/*.fdb_latexmk
 /presentation/build*.log
+
+# Nix build output
+/result
