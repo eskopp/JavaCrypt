@@ -1,0 +1,57 @@
+name: Homebrew tap
+
+# Called by the release workflow, and can be started by hand to repeat a failed update of the tap.
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+    secrets:
+      HOMEBREW_TAP_DEPLOY_KEY:
+        required: false
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag whose formula is written to the tap, for example v3.0.1"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  tap:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Update the Homebrew tap
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAP_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          [ -n "$TAP_KEY" ] || { echo "::error::the secret HOMEBREW_TAP_DEPLOY_KEY is not set"; exit 1; }
+          [[ "$TAG" =~ ^v[0-9]+(\.[0-9]+)*(-[0-9A-Za-z.-]+)?$ ]] || { echo "::error::'$TAG' is not a version tag"; exit 1; }
+          version="${TAG#v}"
+
+          # The formula is made from the published file, so its checksum is the one users download
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern JavaCrypt-jdk17.jar --dir jar
+          scripts/homebrew-formula.sh "$version" jar/JavaCrypt-jdk17.jar > javacrypt.rb
+          ruby -c javacrypt.rb
+
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$TAP_KEY" > ~/.ssh/tap_key
+          chmod 600 ~/.ssh/tap_key
+          # The host keys come from the GitHub API over TLS, so the SSH connection is verified
+          gh api meta --jq '.ssh_keys[] | "github.com " + .' > ~/.ssh/known_hosts
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/tap_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
+
+          git clone --depth 1 git@github.com:eskopp/homebrew-tap.git tap
+          cd tap
+          # Fails here with a clear error if the deploy key may only read
+          git push --dry-run origin HEAD:main
+          scripts/update-formula.sh javacrypt "$version" ../javacrypt.rb

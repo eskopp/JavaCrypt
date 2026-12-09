@@ -1,11 +1,14 @@
 name: Attach build artifacts to release
 
+# Only the tag starts it. A release made on the web page creates the tag as well, so a second trigger would build everything twice.
 on:
   push:
     tags:
       - "v*.*.*"
-  release:
-    types: [published]
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
   build:
@@ -59,43 +62,22 @@ jobs:
           tag="${GITHUB_REF_NAME}"
           gh release view "$tag" --repo "${{ github.repository }}" >/dev/null 2>&1 \
             || gh release create "$tag" --repo "${{ github.repository }}" --generate-notes
-          gh release upload "$tag" jars/*.jar --repo "${{ github.repository }}" --clobber
+          published="$(gh release view "$tag" --repo "${{ github.repository }}" --json assets --jq '.assets[].name')"
+          for jar in jars/*.jar; do
+            name="$(basename "$jar")"
+            if grep -qx "$name" <<< "$published"; then
+              # A rebuilt jar may differ in bytes, and the Homebrew formula holds the checksum of the published one
+              echo "::warning::$name is already attached to $tag and is not replaced"
+            else
+              gh release upload "$tag" "$jar" --repo "${{ github.repository }}"
+            fi
+          done
 
   homebrew:
     needs: release
-    runs-on: ubuntu-latest
     permissions:
       contents: read
-
-    steps:
-      - name: Checkout Repository
-        uses: actions/checkout@v7
-
-      - name: Update the Homebrew tap
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAP_KEY: ${{ secrets.HOMEBREW_TAP_DEPLOY_KEY }}
-        run: |
-          set -euo pipefail
-          if [ -z "$TAP_KEY" ]; then
-            echo "::warning::HOMEBREW_TAP_DEPLOY_KEY is not set, the Homebrew tap was not updated"
-            exit 0
-          fi
-          tag="${GITHUB_REF_NAME}"
-          version="${tag#v}"
-          gh release download "$tag" --repo "${{ github.repository }}" --pattern JavaCrypt-jdk17.jar --dir jar
-          scripts/homebrew-formula.sh "$version" jar/JavaCrypt-jdk17.jar > javacrypt.rb
-          ruby -c javacrypt.rb
-          install -m 700 -d ~/.ssh
-          printf '%s\n' "$TAP_KEY" > ~/.ssh/tap_key
-          chmod 600 ~/.ssh/tap_key
-          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/tap_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new"
-          git clone --depth 1 git@github.com:eskopp/homebrew-tap.git tap
-          cp javacrypt.rb tap/Formula/javacrypt.rb
-          cd tap
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Formula/javacrypt.rb
-          git diff --cached --quiet && { echo "the formula is up to date"; exit 0; }
-          git commit -m "javacrypt ${version}"
-          git push origin HEAD:main
+    uses: ./.github/workflows/homebrew.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets: inherit
