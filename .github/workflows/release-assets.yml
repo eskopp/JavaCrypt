@@ -48,6 +48,9 @@ jobs:
       contents: write
 
     steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
       - name: Download all JARs
         uses: actions/download-artifact@v8
         with:
@@ -57,27 +60,84 @@ jobs:
       - name: Attach JARs to release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          tag="${GITHUB_REF_NAME}"
-          gh release view "$tag" --repo "${{ github.repository }}" >/dev/null 2>&1 \
-            || gh release create "$tag" --repo "${{ github.repository }}" --generate-notes
-          published="$(gh release view "$tag" --repo "${{ github.repository }}" --json assets --jq '.assets[].name')"
-          for jar in jars/*.jar; do
-            name="$(basename "$jar")"
-            if grep -qx "$name" <<< "$published"; then
-              # A rebuilt jar may differ in bytes, and the Homebrew formula holds the checksum of the published one
-              echo "::warning::$name is already attached to $tag and is not replaced"
-            else
-              gh release upload "$tag" "$jar" --repo "${{ github.repository }}"
-            fi
-          done
+        run: scripts/attach-assets.sh "${GITHUB_REF_NAME}" jars/*.jar
 
   homebrew:
     needs: release
     permissions:
       contents: read
     uses: ./.github/workflows/homebrew.yml
+    with:
+      tag: ${{ github.ref_name }}
+    secrets: inherit
+
+  windows:
+    # No other job waits for the Windows packages, so the jars and Homebrew are published even if one of them fails
+    needs: build
+    runs-on: ${{ matrix.runner }}
+    continue-on-error: ${{ matrix.optional }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-latest, architecture: x64, optional: false }
+          - { runner: windows-11-arm, architecture: arm64, optional: true }
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: 'microsoft'
+          java-version: 21
+          cache: 'maven'
+
+      - name: Build the jar
+        shell: pwsh
+        run: ./mvnw.cmd -B -DskipTests package
+
+      - name: Build the Windows package
+        shell: pwsh
+        run: scripts/package-windows.ps1 -Version "${env:GITHUB_REF_NAME}".TrimStart("v") -Architecture ${{ matrix.architecture }}
+
+      - name: Test the launcher and the encryption
+        shell: pwsh
+        run: scripts/test-windows-package.ps1 -Zip "dist/JavaCrypt-$("${env:GITHUB_REF_NAME}".TrimStart("v"))-windows-${{ matrix.architecture }}.zip" -Version "${env:GITHUB_REF_NAME}".TrimStart("v")
+
+      - name: Upload the package
+        uses: actions/upload-artifact@v7
+        with:
+          name: JavaCrypt-windows-${{ matrix.architecture }}
+          path: dist/*.zip
+
+  windows-assets:
+    needs: [release, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Download the Windows packages
+        uses: actions/download-artifact@v8
+        with:
+          pattern: JavaCrypt-windows-*
+          path: packages
+          merge-multiple: true
+
+      - name: Attach the Windows packages to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/attach-assets.sh "${GITHUB_REF_NAME}" packages/*.zip
+
+  winget:
+    # A failing submission must not stop the other channels, so nothing needs this job
+    needs: windows-assets
+    permissions:
+      contents: read
+    uses: ./.github/workflows/winget.yml
     with:
       tag: ${{ github.ref_name }}
     secrets: inherit

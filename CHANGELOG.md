@@ -6,10 +6,12 @@ All notable changes to JavaCrypt are listed here. The format follows [Keep a Cha
 
 ### Changed
 
+- The release has portable Windows packages for x64 and arm64, built with `jpackage`: a zip with a console launcher and its own Java runtime, so no Java has to be installed. The CI builds and tests them (version, key generation, encrypting, decrypting, a changed file is refused) with no Java on the path. The jars stay as they are.
 - The release workflow starts on the tag only, not on a published release as well, so a release made on the web page is not built twice. It no longer replaces a jar that is already attached to the release.
 
 ### Added
 
+- An automatic submission of each release to the WinGet community repository (`Eskopp.JavaCrypt`) by the workflow `winget.yml`, which can be repeated by hand. It makes the manifests from the published Windows packages, validates them, installs the package with WinGet on Windows and opens one pull request from the fork `eskopp/winget-pkgs`. Nothing has been submitted yet, and Microsoft has to merge the pull request.
 - A Homebrew formula in [eskopp/homebrew-tap](https://github.com/eskopp/homebrew-tap), `brew install eskopp/tap/javacrypt`. The release workflow writes it from the published jar of each release (`.github/workflows/homebrew.yml`, `scripts/homebrew-formula.sh`), and the tap installs and runs it on Linux and macOS in its CI. The workflow can be started by hand to repeat a failed update, see `docs/RELEASING.md`.
 
 ## [3.0.1] - 2026-12-07
