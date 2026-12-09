@@ -2,7 +2,7 @@
 # Usage: scripts/attach-assets.sh <tag> <file>...
 # Attaches the files to the release of the tag and creates the release if it does not exist.
 # A file that is already attached is never replaced: a rebuilt file may differ in bytes,
-# and the Homebrew formula holds the checksum of the published one.
+# and the checksums of the release are made from the published files.
 set -euo pipefail
 
 tag="$1"

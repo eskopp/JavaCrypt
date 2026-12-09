@@ -70,12 +70,3 @@ jobs:
           gh release download "${GITHUB_REF_NAME}" --repo "$GITHUB_REPOSITORY" --pattern 'JavaCrypt-jdk*.jar' --dir published
           (cd published && sha256sum JavaCrypt-jdk*.jar > SHA256SUMS)
           scripts/attach-assets.sh "${GITHUB_REF_NAME}" published/SHA256SUMS
-
-  homebrew:
-    needs: release
-    permissions:
-      contents: read
-    uses: ./.github/workflows/homebrew.yml
-    with:
-      tag: ${{ github.ref_name }}
-    secrets: inherit

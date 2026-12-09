@@ -8,12 +8,9 @@ All notable changes to JavaCrypt are listed here. The format follows [Keep a Cha
 
 - The release has a jar for Java 27 (`JavaCrypt-jdk27.jar`) and a `SHA256SUMS` file with the checksums of the jars. The CI tests with Java 27 as well.
 
-### Changed
-
-- Homebrew is supported on macOS only. The formula depends on macOS, and the tap tests it on macOS only.
-
 ### Removed
 
+- Homebrew: the workflow `homebrew.yml`, the script that made the formula, the README section and the secret `HOMEBREW_TAP_DEPLOY_KEY`. The tap `eskopp/homebrew-tap` is deleted. Use the jar of the release or Nix.
 - The portable Windows packages, a zip with a native launcher and its own Java runtime made with `jpackage`, and the scripts, tests and jobs for them. JavaCrypt runs on an installed Java, with the jar of the release for the Java version. The Windows packages of earlier releases stay on their release pages.
 - Everything for WinGet: the workflow `winget.yml`, its scripts and tests, and the manifest check in the CI. A package made with `jpackage` does not work as a WinGet portable package, because WinGet starts it through a symbolic link and the launcher does not find its `app` folder next to the link. The Windows zip files stay on the release.
 
