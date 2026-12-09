@@ -25,7 +25,7 @@ java -jar JavaCrypt-jdk21.jar --version
 
 ## Install with Homebrew
 
-On macOS and Linux with [Homebrew](https://brew.sh), this installs JavaCrypt and the JDK it needs:
+On macOS with [Homebrew](https://brew.sh), this installs JavaCrypt and the JDK it needs. Linux is not supported by the formula:
 
 ```bash
 brew install eskopp/tap/javacrypt

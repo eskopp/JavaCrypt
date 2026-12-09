@@ -16,6 +16,7 @@ class Javacrypt < Formula
   sha256 "${sum}"
   license "MIT"
 
+  depends_on :macos
   depends_on "openjdk"
 
   def install
