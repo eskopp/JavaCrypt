@@ -16,6 +16,8 @@ Expand-Archive $Zip -DestinationPath $work
 $launcher = (Get-ChildItem $work -Recurse -Filter JavaCrypt.exe | Select-Object -First 1).FullName
 Assert-That ($null -ne $launcher) "the package has the launcher JavaCrypt.exe"
 
+Assert-That ($null -eq (Get-ChildItem $work -Recurse -Filter ct.sym)) "the runtime has no ct.sym, which the WinGet archive scan reports as malware"
+
 # The package must bring its own Java, so nothing of the installed Java may be reachable
 $env:JAVA_HOME = $null
 $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
