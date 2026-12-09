@@ -24,17 +24,6 @@ javacrypt --version
 
 The formula lives in [eskopp/homebrew-tap](https://github.com/eskopp/homebrew-tap) and is updated by the release workflow. Without Homebrew, install Java as described below and run the jar.
 
-## Install on Fedora
-
-On Fedora 44 and 45 (x86_64 and aarch64) the package comes from the Copr project [eskopp/javacrypt](https://copr.fedorainfracloud.org/coprs/eskopp/javacrypt/). It needs a Java runtime (17 or newer) and installs one if there is none:
-
-```bash
-sudo dnf copr enable eskopp/javacrypt
-sudo dnf install javacrypt
-```
-
-The package is made from the jar of the release and updated by the release workflow.
-
 ## Install with Nix
 
 The repository has a flake that builds JavaCrypt from the source with `javac`, for Linux (x86_64, aarch64) and macOS (Apple Silicon). Java is part of the package, and the version is the one in `pom.xml`, so every tag is usable at once:
