@@ -17,7 +17,7 @@ A release is made by pushing a version tag, or by creating a release with a new 
 
 1. **build:** builds the jar with JDK 17, 21, 25 and 27.
 2. **release:** creates the GitHub release if it does not exist yet and attaches the four jars and `SHA256SUMS`. The checksums are made from the jars as they are published. A file that is already attached is **not replaced**, so the files users downloaded keep their checksum. A repeated run only adds what is missing.
-3. **homebrew:** `.github/workflows/homebrew.yml` makes the formula from the published `JavaCrypt-jdk17.jar` and writes it to [eskopp/homebrew-tap](https://github.com/eskopp/homebrew-tap) with `scripts/update-formula.sh` of the tap. The tap keeps the newer version if a run for an older tag is repeated, and a prerelease does not replace a stable version. If the version is already in the tap with different content, the job fails.
+3. **homebrew:** `.github/workflows/homebrew.yml` makes the formula from the published `JavaCrypt-jdk17.jar` and writes it to [eskopp/homebrew-tap](https://github.com/eskopp/homebrew-tap) with `scripts/update-formula.sh` of the tap. The tap keeps the newer version if a run for an older tag is repeated, and a prerelease does not replace a stable version. If the version is already in the tap with different content, the job fails. Homebrew is optional and only for macOS: nothing waits for this job, so if it fails the release and its files are not affected, and you repeat it by hand (see below).
 
 Runs for the same tag wait for each other (`concurrency`), they do not run in parallel.
 
