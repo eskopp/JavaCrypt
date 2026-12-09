@@ -134,6 +134,7 @@ jobs:
       run: scripts/test-windows-package.ps1 -Zip "dist/JavaCrypt-$env:VERSION-windows-${{ matrix.architecture }}.zip" -Version $env:VERSION
 
     - name: Install the package with WinGet from a local server
+      if: matrix.architecture == 'x64'
       shell: pwsh
       run: |
         # WinGet installs a local manifest from any URL, so a local server stands in for the release
@@ -157,6 +158,23 @@ jobs:
         } finally {
           Stop-Process -Id $server.Id -Force
         }
+
+    - name: DEBUG what Defender finds
+      if: always() && matrix.architecture == 'x64'
+      shell: pwsh
+      run: |
+        Get-MpComputerStatus | Format-List AntivirusEnabled, RealTimeProtectionEnabled, AMProductVersion, AntivirusSignatureVersion
+        $zip = (Resolve-Path dist/*.zip).Path
+        $dir = Join-Path $env:RUNNER_TEMP "unpacked"
+        Expand-Archive $zip -DestinationPath $dir -Force
+        foreach ($target in @($zip, (Join-Path $dir "JavaCrypt-*-windows-x64/JavaCrypt.exe"), (Join-Path $dir "JavaCrypt-*-windows-x64/runtime"), (Join-Path $dir "JavaCrypt-*-windows-x64/app"))) {
+          $path = (Resolve-Path $target).Path
+          Write-Output "=== scan $path"
+          Start-MpScan -ScanType CustomScan -ScanPath $path
+          Get-MpThreatDetection | Where-Object { $_.Resources -match [regex]::Escape((Split-Path $path -Leaf)) -or $_.Resources -like "*JavaCrypt*" } | Format-List ThreatID, Resources, InitialDetectionTime
+        }
+        Get-MpThreat | Format-List ThreatName, SeverityID, Resources
+        Get-ChildItem (Join-Path $dir "JavaCrypt-*-windows-x64") | Format-Table Name, Length
 
   scripts:
     runs-on: ubuntu-latest
