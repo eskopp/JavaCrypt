@@ -159,6 +159,30 @@ jobs:
           Stop-Process -Id $server.Id -Force
         }
 
+    - name: DEBUG control, a known good zip and our zip with the override
+      if: always() && matrix.architecture == 'x64'
+      shell: pwsh
+      run: |
+        Write-Output "=== control: sharkdp.fd (portable zip from the official repository)"
+        winget install --id sharkdp.fd --source winget --architecture x64 --accept-source-agreements --accept-package-agreements --disable-interactivity
+        Write-Output "control exit code: $LASTEXITCODE"
+        winget uninstall --id sharkdp.fd --disable-interactivity | Out-Null
+        Write-Output "=== ours with --ignore-local-archive-malware-scan"
+        $server = Start-Process python -ArgumentList "-m", "http.server", "8123", "--directory", "zips" -PassThru -WindowStyle Hidden
+        try {
+          winget install --manifest manifests --architecture x64 --accept-source-agreements --accept-package-agreements --disable-interactivity --ignore-local-archive-malware-scan
+          Write-Output "ours exit code: $LASTEXITCODE"
+          $links = Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Links"
+          Get-ChildItem $links | Format-Table Name
+          $pkg = Get-ChildItem (Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Packages") -Directory | Where-Object Name -like "Eskopp.JavaCrypt*"
+          $pkg | ForEach-Object { Get-ChildItem $_.FullName -Recurse -Depth 2 | Select-Object -First 25 | ForEach-Object { $_.FullName.Substring($pkg[0].FullName.Length) } }
+          $env:JAVA_HOME = $null
+          & (Join-Path $links "javacrypt.exe") --version
+          Write-Output "run exit code: $LASTEXITCODE"
+        } finally {
+          Stop-Process -Id $server.Id -Force
+        }
+
     - name: DEBUG what Defender finds
       if: always() && matrix.architecture == 'x64'
       shell: pwsh
