@@ -21,7 +21,7 @@ The [release page](https://github.com/eskopp/JavaCrypt/releases) is the main way
 java -jar JavaCrypt-jdk21.jar --version
 ```
 
-`SHA256SUMS` lists the checksums of the jars, and you can check a download with `sha256sum --check --ignore-missing SHA256SUMS`. Releases up to 3.1.1 have no jar for Java 27 and no `SHA256SUMS` file, and their Windows packages stay where they are.
+The release page shows the SHA-256 checksum of every file, and you can compare it with the one of your download (`sha256sum JavaCrypt-jdk21.jar`). Releases up to 3.1.1 have no jar for Java 27, and their Windows packages stay where they are.
 
 ## Install with Nix
 

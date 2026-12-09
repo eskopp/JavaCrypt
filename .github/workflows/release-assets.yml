@@ -61,12 +61,3 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: scripts/attach-assets.sh "${GITHUB_REF_NAME}" jars/*.jar
-
-      # The checksums are made from the files as published, so they stay right after a repeated run
-      - name: Attach the checksums
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh release download "${GITHUB_REF_NAME}" --repo "$GITHUB_REPOSITORY" --pattern 'JavaCrypt-jdk*.jar' --dir published
-          (cd published && sha256sum JavaCrypt-jdk*.jar > SHA256SUMS)
-          scripts/attach-assets.sh "${GITHUB_REF_NAME}" published/SHA256SUMS
