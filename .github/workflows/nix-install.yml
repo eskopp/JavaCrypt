@@ -1,0 +1,78 @@
+name: Nix install
+
+# Installs the released tag through the public flake URL with `nix profile install` and checks the installed version.
+# It starts on the tag, because a release made by the release workflow does not start a workflow on the release event.
+# It can be repeated by hand with a tag. For pull requests it installs the commit of the pull request.
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to install and check, for example v3.0.1"
+        required: true
+        type: string
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  BINARY: javacrypt
+  PROGRAM: JavaCrypt
+
+jobs:
+  release:
+    if: github.event_name != 'pull_request'
+    name: release (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    env:
+      TAG: ${{ github.event_name == 'push' && github.ref_name || inputs.tag }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+
+      - name: Check the tag
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+(\.[0-9]+)*(-[0-9A-Za-z.-]+)?$ ]] || { echo "::error::'$TAG' is not a version tag"; exit 1; }
+
+      - name: Install the tag and check the version
+        run: |
+          # The commit of the tag. An annotated tag points to a tag object first, its commit is the line with ^{}.
+          commit="$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}" "refs/tags/${TAG}^{}" | cut -f1)"
+          [ -n "$commit" ] || commit="$(git ls-remote "https://github.com/${GITHUB_REPOSITORY}" "refs/tags/${TAG}" | cut -f1)"
+          [ -n "$commit" ] || { echo "::error::the tag ${TAG} does not exist in ${GITHUB_REPOSITORY}"; exit 1; }
+          if [ "$GITHUB_EVENT_NAME" = push ] && [ "$commit" != "$GITHUB_SHA" ]; then
+            echo "::error::the tag ${TAG} is ${commit}, but this run was started for ${GITHUB_SHA}"
+            exit 1
+          fi
+          scripts/nix-install-check.sh "github:${GITHUB_REPOSITORY}?ref=refs/tags/${TAG}" "$BINARY" "${PROGRAM} ${TAG#v}" "$commit"
+
+  pull-request:
+    if: github.event_name == 'pull_request'
+    name: pull request (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Install Nix
+        uses: cachix/install-nix-action@v31
+
+      - name: Install the commit of the pull request and run it
+        env:
+          HEAD_REPOSITORY: ${{ github.event.pull_request.head.repo.full_name }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: scripts/nix-install-check.sh "github:${HEAD_REPOSITORY}?rev=${HEAD_SHA}" "$BINARY" "$PROGRAM" "$HEAD_SHA"
