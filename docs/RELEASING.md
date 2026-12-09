@@ -16,7 +16,7 @@ A release is made by pushing a version tag, or by creating a release with a new 
 ## What the workflow does
 
 1. **build:** builds the jar with JDK 17, 21, 25 and 27.
-2. **release:** creates the GitHub release if it does not exist yet and attaches the four jars and `SHA256SUMS`. The checksums are made from the jars as they are published. A file that is already attached is **not replaced**, so the files users downloaded keep their checksum. A repeated run only adds what is missing.
+2. **release:** creates the GitHub release if it does not exist yet and attaches the four jars. A jar that is already attached is **not replaced**, so the files users downloaded keep their checksum. A repeated run only adds what is missing.
 
 Runs for the same tag wait for each other (`concurrency`), they do not run in parallel.
 

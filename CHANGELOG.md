@@ -6,7 +6,7 @@ All notable changes to JavaCrypt are listed here. The format follows [Keep a Cha
 
 ### Added
 
-- The release has a jar for Java 27 (`JavaCrypt-jdk27.jar`) and a `SHA256SUMS` file with the checksums of the jars. The CI tests with Java 27 as well.
+- The release has a jar for Java 27 (`JavaCrypt-jdk27.jar`). The CI tests with Java 27 as well.
 
 ### Removed
 
