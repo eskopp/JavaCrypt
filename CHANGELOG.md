@@ -4,6 +4,10 @@ All notable changes to JavaCrypt are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Added
+
+- A Homebrew formula in [eskopp/homebrew-tap](https://github.com/eskopp/homebrew-tap), `brew install eskopp/tap/javacrypt`. The release workflow writes it from the jar of each release (`scripts/homebrew-formula.sh`). The formula is checked for Ruby syntax only and has not been installed with Homebrew yet.
+
 ## [3.0.1] - 2026-12-07
 
 ### Fixed

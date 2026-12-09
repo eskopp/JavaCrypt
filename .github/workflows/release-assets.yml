@@ -60,3 +60,38 @@ jobs:
           gh release view "$tag" --repo "${{ github.repository }}" >/dev/null 2>&1 \
             || gh release create "$tag" --repo "${{ github.repository }}" --generate-notes
           gh release upload "$tag" jars/*.jar --repo "${{ github.repository }}" --clobber
+
+  homebrew:
+    needs: release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Update the Homebrew tap
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+        run: |
+          set -euo pipefail
+          if [ -z "$TAP_TOKEN" ]; then
+            echo "::warning::HOMEBREW_TAP_TOKEN is not set, the Homebrew tap was not updated"
+            exit 0
+          fi
+          tag="${GITHUB_REF_NAME}"
+          version="${tag#v}"
+          gh release download "$tag" --repo "${{ github.repository }}" --pattern JavaCrypt-jdk17.jar --dir jar
+          scripts/homebrew-formula.sh "$version" jar/JavaCrypt-jdk17.jar > javacrypt.rb
+          ruby -c javacrypt.rb
+          git clone --depth 1 "https://x-access-token:${TAP_TOKEN}@github.com/eskopp/homebrew-tap.git" tap
+          cp javacrypt.rb tap/Formula/javacrypt.rb
+          cd tap
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/javacrypt.rb
+          git diff --cached --quiet && { echo "the formula is up to date"; exit 0; }
+          git commit -m "javacrypt ${version}"
+          git push origin HEAD:main

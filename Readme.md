@@ -13,6 +13,17 @@ Project page: https://javacrypt.erikskopp.de, with slides about how it works: ht
 > [!WARNING]
 > JavaCrypt is a demo, not a secure tool. It is a school project from 2018 and is not meant for production or for protecting real data. It uses AES-256-GCM and RSA from the Java standard library, but it has never been audited and the private key is not protected by a passphrase. I extend the project when I have time.
 
+## Install with Homebrew
+
+On macOS and Linux with [Homebrew](https://brew.sh), this installs JavaCrypt and the JDK it needs:
+
+```bash
+brew install eskopp/tap/javacrypt
+javacrypt --version
+```
+
+The formula lives in [eskopp/homebrew-tap](https://github.com/eskopp/homebrew-tap) and is updated by the release workflow. Without Homebrew, install Java as described below and run the jar.
+
 ## Install Java
 
 The only thing you need to install yourself is a JDK (17 or newer).
