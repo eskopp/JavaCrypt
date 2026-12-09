@@ -133,6 +133,31 @@ jobs:
       shell: pwsh
       run: scripts/test-windows-package.ps1 -Zip "dist/JavaCrypt-$env:VERSION-windows-${{ matrix.architecture }}.zip" -Version $env:VERSION
 
+    - name: Install the package with WinGet from a local server
+      shell: pwsh
+      run: |
+        # WinGet installs a local manifest from any URL, so a local server stands in for the release
+        New-Item -ItemType Directory -Path zips -Force | Out-Null
+        Copy-Item dist/*.zip zips/
+        $server = Start-Process python -ArgumentList "-m", "http.server", "8123", "--directory", "zips" -PassThru -WindowStyle Hidden
+        try {
+          $env:WINGET_BASE_URL = "http://localhost:8123"
+          bash scripts/winget-manifests.sh $env:VERSION zips manifests
+          winget validate --manifest manifests
+          winget settings --enable LocalManifestFiles
+          winget install --manifest manifests --architecture ${{ matrix.architecture }} --accept-source-agreements --accept-package-agreements --disable-interactivity
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $program = Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Links\javacrypt.exe"
+          $env:JAVA_HOME = $null
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          & $program --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot;$env:LOCALAPPDATA\Microsoft\WinGet\Links"
+          winget uninstall --id Eskopp.JavaCrypt --disable-interactivity
+        } finally {
+          Stop-Process -Id $server.Id -Force
+        }
+
   scripts:
     runs-on: ubuntu-latest
     steps:
