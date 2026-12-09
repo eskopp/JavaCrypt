@@ -50,3 +50,5 @@ try {
     Pop-Location
 }
 Remove-Item $work -Recurse -Force
+# The last external command failed on purpose, and the step would take its exit code
+$global:LASTEXITCODE = 0
