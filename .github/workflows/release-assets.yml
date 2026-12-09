@@ -71,16 +71,6 @@ jobs:
       tag: ${{ github.ref_name }}
     secrets: inherit
 
-  copr:
-    # Runs after the release, and a failure here does not touch it. Start Copr by hand to repeat it.
-    needs: release
-    permissions:
-      contents: read
-    uses: ./.github/workflows/copr.yml
-    with:
-      tag: ${{ github.ref_name }}
-    secrets: inherit
-
   windows:
     # No other job waits for the Windows packages, so the jars and Homebrew are published even if one of them fails
     needs: build

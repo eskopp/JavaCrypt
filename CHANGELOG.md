@@ -4,10 +4,6 @@ All notable changes to JavaCrypt are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
-### Added
-
-- A package for Fedora on Copr ([eskopp/javacrypt](https://copr.fedorainfracloud.org/coprs/eskopp/javacrypt/)). The workflow `copr.yml` makes a source package from the published `JavaCrypt-jdk17.jar` after checking its checksum, installs, runs and removes it on Fedora 44 and 45, builds it on Copr for Fedora 44 and 45 (x86_64 and aarch64) and checks that every build succeeded. A failure there does not affect the release, and the workflow can be started by hand with a tag.
-
 ### Removed
 
 - Everything for WinGet: the workflow `winget.yml`, its scripts and tests, and the manifest check in the CI. A package made with `jpackage` does not work as a WinGet portable package, because WinGet starts it through a symbolic link and the launcher does not find its `app` folder next to the link. The Windows zip files stay on the release.

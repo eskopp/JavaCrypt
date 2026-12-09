@@ -19,8 +19,6 @@ A release is made by pushing a version tag, or by creating a release with a new 
 2. **release:** creates the GitHub release if it does not exist yet and attaches the three jars. A jar that is already attached is **not replaced**, so the files users downloaded keep their checksum. A repeated run only adds what is missing.
 3. **homebrew:** `.github/workflows/homebrew.yml` makes the formula from the published `JavaCrypt-jdk17.jar` and writes it to [eskopp/homebrew-tap](https://github.com/eskopp/homebrew-tap) with `scripts/update-formula.sh` of the tap. The tap keeps the newer version if a run for an older tag is repeated, and a prerelease does not replace a stable version. If the version is already in the tap with different content, the job fails.
 
-4. **copr:** `.github/workflows/copr.yml` makes the source package `javacrypt-<version>-1.src.rpm` from the published `JavaCrypt-jdk17.jar` (`packaging/rpm/build.sh`). It checks the checksum of the jar against the one that GitHub states for the asset, installs, runs and removes the package on Fedora 44 and 45 (`scripts/tests/rpm-install.sh`), builds it in the Copr project `eskopp/javacrypt` for Fedora 44 and 45 on x86_64 and aarch64 and checks that every build succeeded (`scripts/copr-submit.sh`). Nothing waits for this job, so a failure leaves the release as it is.
-
 Runs for the same tag wait for each other (`concurrency`), they do not run in parallel.
 
 ## Nix
@@ -44,8 +42,6 @@ Besides the jars, the workflow builds a portable Windows package for x64 and arm
 
 `HOMEBREW_TAP_DEPLOY_KEY` is the private part of a deploy key with write access to `eskopp/homebrew-tap` only. The job fails if it is missing or if the key may only read. To replace it, create a new key pair, add the public part as a deploy key with write access in the tap, and store the private part as the secret in this repository and in latticrypt. Never commit it.
 
-`COPR_CONFIG` is the configuration of `copr-cli` with the API token of the Copr user `eskopp`. The token is valid for 180 days, the current one until 2027-06-07. To renew it, copy the configuration from https://copr.fedorainfracloud.org/api/ and store it as the secret in this repository and in latticrypt (`gh secret set COPR_CONFIG --repo eskopp/JavaCrypt < copr-config`). The Copr projects have to exist, the workflow does not create them. They need the chroots `fedora-44` and `fedora-45` for `x86_64` and `aarch64`.
-
 ## Repeating a failed update of the tap
 
 Start the workflow **Homebrew tap** from the Actions tab with the tag, for example `v3.0.1`, or run the same command:
@@ -55,16 +51,6 @@ gh workflow run homebrew.yml -f tag=v3.0.1
 ```
 
 It is safe to repeat. If the formula is already in the tap, nothing changes.
-
-## Repeating a failed Copr build
-
-Start the workflow **Copr** from the Actions tab with the tag, or run:
-
-```bash
-gh workflow run copr.yml -f tag=v3.1.1
-```
-
-It builds the package of the published jar again. Copr accepts the same version more than once. A pull request that changes the packaging runs the same steps for the latest release up to the tests and does not submit anything.
 
 ## Changing the formula template
 
