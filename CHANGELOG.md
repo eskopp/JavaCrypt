@@ -4,9 +4,13 @@ All notable changes to JavaCrypt are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+### Changed
+
+- The release workflow starts on the tag only, not on a published release as well, so a release made on the web page is not built twice. It no longer replaces a jar that is already attached to the release.
+
 ### Added
 
-- A Homebrew formula in [eskopp/homebrew-tap](https://github.com/eskopp/homebrew-tap), `brew install eskopp/tap/javacrypt`. The release workflow writes it from the jar of each release (`scripts/homebrew-formula.sh`). The formula is checked for Ruby syntax only and has not been installed with Homebrew yet.
+- A Homebrew formula in [eskopp/homebrew-tap](https://github.com/eskopp/homebrew-tap), `brew install eskopp/tap/javacrypt`. The release workflow writes it from the published jar of each release (`.github/workflows/homebrew.yml`, `scripts/homebrew-formula.sh`), and the tap installs and runs it on Linux and macOS in its CI. The workflow can be started by hand to repeat a failed update, see `docs/RELEASING.md`.
 
 ## [3.0.1] - 2026-12-07
 

@@ -20,7 +20,8 @@ class Javacrypt < Formula
 
   def install
     libexec.install "JavaCrypt-jdk17.jar" => "javacrypt.jar"
-    bin.write_jar_script libexec/"javacrypt.jar", "javacrypt"
+    # Call the JDK of Homebrew itself: write_jar_script would use a JAVA_HOME of the user instead
+    (bin/"javacrypt").write_env_script Formula["openjdk"].opt_bin/"java", "-jar \"#{libexec}/javacrypt.jar\"", {}
   end
 
   test do
