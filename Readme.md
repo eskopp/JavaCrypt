@@ -24,6 +24,18 @@ javacrypt --version
 
 The formula lives in [eskopp/homebrew-tap](https://github.com/eskopp/homebrew-tap) and is updated by the release workflow. Without Homebrew, install Java as described below and run the jar.
 
+## Install with Nix
+
+The repository has a flake that builds JavaCrypt from the source with `javac`, for Linux (x86_64, aarch64) and macOS (Apple Silicon). Java is part of the package, and the version is the one in `pom.xml`, so every tag is usable at once:
+
+```bash
+nix run github:eskopp/JavaCrypt -- --version
+nix run github:eskopp/JavaCrypt/v3.0.1 -- -h
+nix profile install github:eskopp/JavaCrypt
+```
+
+The build checks the program with a short encrypt and decrypt run, the unit tests run in the Maven build of the CI. The flake pins `nixpkgs` in `flake.lock`, update the pin with `nix flake update` in a pull request. It is **not** in nixpkgs, and macOS Intel is not covered.
+
 ## Install with WinGet (Windows)
 
 The release has portable Windows packages with their own Java runtime, for x64 and arm64. Once the package is in the WinGet repository, this installs it, and Java is not needed:

@@ -155,3 +155,27 @@ jobs:
           echo "== $test"
           "$test"
         done
+
+  nix:
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v7
+
+    - name: Install Nix
+      uses: cachix/install-nix-action@v31
+
+    - name: Check the flake
+      run: nix flake check --no-update-lock-file
+
+    - name: Build and run the package
+      run: |
+        nix build --no-update-lock-file -L
+        ./result/bin/javacrypt --version
