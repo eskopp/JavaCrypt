@@ -8,6 +8,10 @@ All notable changes to JavaCrypt are listed here. The format follows [Keep a Cha
 
 - The release has a jar for Java 27 (`JavaCrypt-jdk27.jar`) and a `SHA256SUMS` file with the checksums of the jars. The CI tests with Java 27 as well.
 
+### Changed
+
+- Homebrew is supported on macOS only. The formula depends on macOS, and the tap tests it on macOS only.
+
 ### Removed
 
 - The portable Windows packages, a zip with a native launcher and its own Java runtime made with `jpackage`, and the scripts, tests and jobs for them. JavaCrypt runs on an installed Java, with the jar of the release for the Java version. The Windows packages of earlier releases stay on their release pages.
