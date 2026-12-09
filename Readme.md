@@ -13,6 +13,16 @@ Project page: https://javacrypt.erikskopp.de, with slides about how it works: ht
 > [!WARNING]
 > JavaCrypt is a demo, not a secure tool. It is a school project from 2018 and is not meant for production or for protecting real data. It uses AES-256-GCM and RSA from the Java standard library, but it has never been audited and the private key is not protected by a passphrase. I extend the project when I have time.
 
+## Download
+
+The [release page](https://github.com/eskopp/JavaCrypt/releases) is the main way to get JavaCrypt. Every release has one jar for each Java version: `JavaCrypt-jdk17.jar`, `JavaCrypt-jdk21.jar`, `JavaCrypt-jdk25.jar` and `JavaCrypt-jdk27.jar`. Take the one for the Java you have. A newer Java also runs the jar for 17. Java has to be installed, see below.
+
+```bash
+java -jar JavaCrypt-jdk21.jar --version
+```
+
+`SHA256SUMS` lists the checksums of the jars, and you can check a download with `sha256sum --check --ignore-missing SHA256SUMS`. Releases up to 3.1.1 have no jar for Java 27 and no `SHA256SUMS` file, and their Windows packages stay where they are.
+
 ## Install with Homebrew
 
 On macOS and Linux with [Homebrew](https://brew.sh), this installs JavaCrypt and the JDK it needs:
@@ -36,10 +46,6 @@ nix profile install github:eskopp/JavaCrypt
 
 The build checks the program with a short encrypt and decrypt run, the unit tests run in the Maven build of the CI. The flake pins `nixpkgs` in `flake.lock`, update the pin with `nix flake update` in a pull request. It is **not** in nixpkgs, and macOS Intel is not covered.
 
-## Windows package
-
-The release has portable Windows packages with their own Java runtime, for x64 and arm64, so Java is not needed. Download `JavaCrypt-<version>-windows-<x64|arm64>.zip` from the release, unpack it and run `JavaCrypt.exe` in the folder. The executable is not code-signed, so Windows SmartScreen may show a warning.
-
 ## Install Java
 
 The only thing you need to install yourself is a JDK (17 or newer).
@@ -47,7 +53,7 @@ The only thing you need to install yourself is a JDK (17 or newer).
 - **Debian**: `sudo apt update && sudo apt install default-jdk`
 - **Arch**: `sudo pacman -S jdk-openjdk`
 - **Mac** (Homebrew): `brew install openjdk`
-- **Windows** (winget): `winget install EclipseAdoptium.Temurin.21.JDK`
+- **Windows**: download a JDK from [adoptium.net](https://adoptium.net/)
 
 ## Build
 

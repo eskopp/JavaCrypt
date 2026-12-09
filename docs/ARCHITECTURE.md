@@ -49,4 +49,4 @@ The tests are in `src/test` and run with `./mvnw verify`. They are organised lik
 
 `FormatCompatibilityTest` decrypts example files for every format version from `src/test/resources/compat`. This keeps the promise that later versions can read files of older ones, see [FORMAT.md](FORMAT.md).
 
-The build runs on Linux, Windows and macOS with Java 17, 21 and 25. After the tests it runs the finished jar once from the command line.
+The build runs on Linux, Windows and macOS with Java 17, 21, 25 and 27. After the tests it runs the finished jar once from the command line.
