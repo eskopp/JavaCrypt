@@ -31,7 +31,7 @@ try {
 
     $bytes = New-Object byte[] (3MB + 17)
     (New-Object System.Random 42).NextBytes($bytes)
-    [IO.File]::WriteAllBytes("plain.bin", $bytes)
+    [IO.File]::WriteAllBytes((Join-Path $work "plain.bin"), $bytes)
 
     & $launcher -encrypt pub.key plain.bin plain.enc | Out-Null
     Assert-That ($LASTEXITCODE -eq 0 -and (Test-Path plain.enc)) "a file is encrypted"
@@ -41,9 +41,9 @@ try {
     Assert-That ($LASTEXITCODE -eq 0) "the file is decrypted"
     Assert-That ((Get-FileHash plain.dec).Hash -eq (Get-FileHash plain.bin).Hash) "decrypting gives back the original bytes"
 
-    $tampered = [IO.File]::ReadAllBytes("plain.enc")
+    $tampered = [IO.File]::ReadAllBytes((Join-Path $work "plain.enc"))
     $tampered[$tampered.Length - 5] = $tampered[$tampered.Length - 5] -bxor 0xFF
-    [IO.File]::WriteAllBytes("tampered.enc", $tampered)
+    [IO.File]::WriteAllBytes((Join-Path $work "tampered.enc"), $tampered)
     & $launcher -decrypt priv.key tampered.enc tampered.dec 2> $null | Out-Null
     Assert-That ($LASTEXITCODE -ne 0) "a changed file is refused (exit code $LASTEXITCODE)"
 } finally {
