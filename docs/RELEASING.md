@@ -17,7 +17,6 @@ A release is made by pushing a version tag, or by creating a release with a new 
 
 1. **build:** builds the jar with JDK 17, 21, 25 and 27.
 2. **release:** creates the GitHub release if it does not exist yet and attaches the four jars and `SHA256SUMS`. The checksums are made from the jars as they are published. A file that is already attached is **not replaced**, so the files users downloaded keep their checksum. A repeated run only adds what is missing.
-3. **homebrew:** `.github/workflows/homebrew.yml` makes the formula from the published `JavaCrypt-jdk17.jar` and writes it to [eskopp/homebrew-tap](https://github.com/eskopp/homebrew-tap) with `scripts/update-formula.sh` of the tap. The tap keeps the newer version if a run for an older tag is repeated, and a prerelease does not replace a stable version. If the version is already in the tap with different content, the job fails. Homebrew is optional and only for macOS: nothing waits for this job, so if it fails the release and its files are not affected, and you repeat it by hand (see below).
 
 Runs for the same tag wait for each other (`concurrency`), they do not run in parallel.
 
@@ -33,21 +32,3 @@ javacrypt --version
 ```
 
 `scripts/nix-install-check.sh` makes sure that the release and not `main` is tested: the flake reference must resolve to exactly the commit of the tag (and on a tag push to the commit that started the run), and `javacrypt --version` must print `JavaCrypt <version>` of the tag. A tag that was made before the flake existed has no `flake.nix` and fails. The workflow starts on the tag and not on a published release, because a release made by the release workflow does not start a workflow on the release event. It is independent of the other jobs. To repeat it, start **Nix install** from the Actions tab with the tag, or run `gh workflow run nix-install.yml -f tag=v<version>`. For pull requests to `main` it installs the commit of the pull request and runs it.
-
-## Secret
-
-`HOMEBREW_TAP_DEPLOY_KEY` is the private part of a deploy key with write access to `eskopp/homebrew-tap` only. The job fails if it is missing or if the key may only read. To replace it, create a new key pair, add the public part as a deploy key with write access in the tap, and store the private part as the secret in this repository and in latticrypt. Never commit it.
-
-## Repeating a failed update of the tap
-
-Start the workflow **Homebrew tap** from the Actions tab with the tag, for example `v3.0.1`, or run the same command:
-
-```bash
-gh workflow run homebrew.yml -f tag=v3.0.1
-```
-
-It is safe to repeat. If the formula is already in the tap, nothing changes.
-
-## Changing the formula template
-
-`scripts/homebrew-formula.sh` makes the formula. If the template changes, the formulae already in the tap differ from what the script would make now, and the job refuses to replace them. Change the formula in the tap by a pull request there, and let the next release use the new template.

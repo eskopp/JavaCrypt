@@ -23,17 +23,6 @@ java -jar JavaCrypt-jdk21.jar --version
 
 `SHA256SUMS` lists the checksums of the jars, and you can check a download with `sha256sum --check --ignore-missing SHA256SUMS`. Releases up to 3.1.1 have no jar for Java 27 and no `SHA256SUMS` file, and their Windows packages stay where they are.
 
-## Install with Homebrew
-
-On macOS with [Homebrew](https://brew.sh), this installs JavaCrypt and the JDK it needs. Linux is not supported by the formula:
-
-```bash
-brew install eskopp/tap/javacrypt
-javacrypt --version
-```
-
-The formula lives in [eskopp/homebrew-tap](https://github.com/eskopp/homebrew-tap) and is updated by the release workflow. Without Homebrew, install Java as described below and run the jar.
-
 ## Install with Nix
 
 The repository has a flake that builds JavaCrypt from the source with `javac`, for Linux (x86_64, aarch64) and macOS (Apple Silicon). Java is part of the package, and the version is the one in `pom.xml`, so every tag is usable at once:
@@ -52,7 +41,7 @@ The only thing you need to install yourself is a JDK (17 or newer).
 
 - **Debian**: `sudo apt update && sudo apt install default-jdk`
 - **Arch**: `sudo pacman -S jdk-openjdk`
-- **Mac** (Homebrew): `brew install openjdk`
+- **Mac**: download a JDK from [adoptium.net](https://adoptium.net/)
 - **Windows**: download a JDK from [adoptium.net](https://adoptium.net/)
 
 ## Build
