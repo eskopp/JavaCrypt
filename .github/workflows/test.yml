@@ -132,3 +132,16 @@ jobs:
     - name: Test the launcher and the encryption
       shell: pwsh
       run: scripts/test-windows-package.ps1 -Zip "dist/JavaCrypt-$env:VERSION-windows-${{ matrix.architecture }}.zip" -Version $env:VERSION
+
+  scripts:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Checkout Repository
+      uses: actions/checkout@v7
+
+    - name: Test the release scripts
+      run: |
+        for test in scripts/tests/*.test.sh; do
+          echo "== $test"
+          "$test"
+        done

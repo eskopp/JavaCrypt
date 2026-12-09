@@ -21,6 +21,23 @@ A release is made by pushing a version tag, or by creating a release with a new 
 
 Runs for the same tag wait for each other (`concurrency`), they do not run in parallel.
 
+## Windows packages and WinGet
+
+Besides the jars, the workflow builds a portable Windows package for x64 and arm64 with `jpackage` (`scripts/package-windows.ps1`): a zip with a native console launcher `JavaCrypt.exe` and its own Java runtime, so no Java has to be installed. It tests the package with no Java on the path (`scripts/test-windows-package.ps1`: `--version`, key generation, encrypting, decrypting, and refusing a changed file) and attaches the zip files to the release with the same rule as the jars: a file that is already attached is never replaced. The arm64 package is built on a Windows ARM runner and may fail without stopping anything else.
+
+The workflow `.github/workflows/winget.yml` then makes the WinGet manifests from the **published** zip files (`scripts/winget-manifests.sh`), checks their checksums against the download URLs, validates them with `winget validate`, installs the package with WinGet on Windows (x64 must pass, arm64 is reported but may fail) and opens a pull request to [microsoft/winget-pkgs](https://github.com/microsoft/winget-pkgs) from the fork `eskopp/winget-pkgs` (`scripts/winget-submit.sh`). It opens nothing if the version is already in the repository, if a newer one is, if the version is a prerelease or if a pull request for the package is already open. No other job waits for the Windows packages or for WinGet, so a failure there stops neither the jars nor Homebrew. Microsoft reviews and merges the pull request, which can take days. Microsoft scans every submitted package, and an executable that is not code-signed can be flagged, then the pull request is not accepted.
+
+### WinGet: set up once
+
+1. The fork `eskopp/winget-pkgs` of `microsoft/winget-pkgs` exists.
+2. Create a **classic** personal access token with the scope `public_repo` ([GitHub settings, Developer settings, Personal access tokens, Tokens (classic)](https://github.com/settings/tokens)). The built-in token of the workflow cannot write to a fork, and a fine-grained token cannot open a pull request in a repository of someone else.
+3. Store it as the secret `WINGET_TOKEN` in this repository and in latticrypt. Never commit it.
+4. Sign the [Contributor License Agreement](https://cla.opensource.microsoft.com) once when the first pull request asks for it.
+
+### Repeating a failed WinGet submission
+
+Start the workflow **WinGet** from the Actions tab with the tag, for example `v3.1.0`, or run `gh workflow run winget.yml -f tag=v3.1.0`. With `-f dry_run=true` it only checks and opens nothing. It is safe to repeat. If the Windows package of a release failed to attach, repeat the whole release run with "Re-run failed jobs": files that are attached already are kept.
+
 ## Secret
 
 `HOMEBREW_TAP_DEPLOY_KEY` is the private part of a deploy key with write access to `eskopp/homebrew-tap` only. The job fails if it is missing or if the key may only read. To replace it, create a new key pair, add the public part as a deploy key with write access in the tap, and store the private part as the secret in this repository and in latticrypt. Never commit it.

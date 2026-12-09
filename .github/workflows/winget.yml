@@ -1,0 +1,143 @@
+name: WinGet
+
+# Called by the release workflow, and can be started by hand to repeat a failed submission.
+# It submits the Windows packages of a release to microsoft/winget-pkgs. The first run for a version opens the pull request,
+# a repeated run opens none if the version or a pull request for the package is already there.
+on:
+  workflow_call:
+    inputs:
+      tag:
+        required: true
+        type: string
+    secrets:
+      WINGET_TOKEN:
+        required: false
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag whose Windows packages are submitted, for example v3.0.1"
+        required: true
+        type: string
+      dry_run:
+        description: "Only check, do not open a pull request"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  PACKAGE: Eskopp.JavaCrypt
+
+jobs:
+  manifests:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Check the tag
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+(\.[0-9]+)*(-[0-9A-Za-z.-]+)?$ ]] || { echo "::error::'$TAG' is not a version tag"; exit 1; }
+
+      - name: Download the published Windows packages
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "JavaCrypt-${TAG#v}-windows-*.zip" --dir zips
+
+      - name: Make the manifests from the published files
+        run: scripts/winget-manifests.sh "${TAG#v}" zips manifests
+
+      - name: Check the checksums once more against the download URLs
+        run: |
+          set -euo pipefail
+          count=0
+          while read -r url sum; do
+            actual="$(curl -fsSL "$url" | sha256sum | cut -d' ' -f1)"
+            if [ "${actual^^}" != "${sum^^}" ]; then
+              echo "::error::${url} has the checksum ${actual}, the manifest says ${sum}"
+              exit 1
+            fi
+            count=$((count + 1))
+          done < <(awk '/InstallerUrl:/ { url = $NF } /InstallerSha256:/ { print url, $NF }' manifests/${PACKAGE}.installer.yaml)
+          [ "$count" -ge 1 ] || { echo "::error::the manifest has no installer"; exit 1; }
+          echo "${count} checksum(s) match the files behind the URLs"
+
+      - name: Upload the manifests
+        uses: actions/upload-artifact@v7
+        with:
+          name: winget-manifests
+          path: manifests/*
+
+  install:
+    name: install (${{ matrix.architecture }})
+    needs: manifests
+    runs-on: ${{ matrix.runner }}
+    # The x64 test must pass. The arm64 test is allowed to fail, and the package may not have an arm64 file at all.
+    continue-on-error: ${{ matrix.optional }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: windows-latest, architecture: x64, optional: false }
+          - { runner: windows-11-arm, architecture: arm64, optional: true }
+    steps:
+      - name: Download the manifests
+        uses: actions/download-artifact@v8
+        with:
+          name: winget-manifests
+          path: manifests
+
+      - name: Validate the manifests
+        run: winget validate --manifest manifests
+
+      - name: Install the package with WinGet
+        run: |
+          winget settings --enable LocalManifestFiles
+          winget install --manifest manifests --architecture ${{ matrix.architecture }} --accept-source-agreements --accept-package-agreements --disable-interactivity
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Run the installed program without Java on the path
+        run: |
+          $program = Join-Path $env:LOCALAPPDATA "Microsoft\WinGet\Links\javacrypt.exe"
+          $env:JAVA_HOME = $null
+          $env:PATH = "$env:SystemRoot\System32;$env:SystemRoot"
+          & $program --version
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $dir = Join-Path $env:RUNNER_TEMP "javacrypt-winget"
+          New-Item -ItemType Directory -Path $dir | Out-Null
+          & $program -genkeys (Join-Path $dir priv.key) (Join-Path $dir pub.key)
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Set-Content (Join-Path $dir plain.txt) "installed with WinGet"
+          & $program -encrypt (Join-Path $dir pub.key) (Join-Path $dir plain.txt) (Join-Path $dir plain.enc)
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          & $program -decrypt (Join-Path $dir priv.key) (Join-Path $dir plain.enc) (Join-Path $dir plain.dec)
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if ((Get-FileHash (Join-Path $dir plain.txt)).Hash -ne (Get-FileHash (Join-Path $dir plain.dec)).Hash) { throw "decrypting did not give back the original" }
+
+      - name: Uninstall the package
+        run: winget uninstall --id ${{ env.PACKAGE }} --disable-interactivity
+
+  submit:
+    needs: [manifests, install]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v7
+
+      - name: Download the manifests
+        uses: actions/download-artifact@v8
+        with:
+          name: winget-manifests
+          path: manifests
+
+      - name: Submit the manifests to microsoft/winget-pkgs
+        env:
+          GH_TOKEN: ${{ secrets.WINGET_TOKEN }}
+          TAG: ${{ inputs.tag }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '0' }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          [ -n "$GH_TOKEN" ] || { echo "::error::the secret WINGET_TOKEN is not set"; exit 1; }
+          scripts/winget-submit.sh "$PACKAGE" "${TAG#v}" manifests

@@ -24,6 +24,17 @@ javacrypt --version
 
 The formula lives in [eskopp/homebrew-tap](https://github.com/eskopp/homebrew-tap) and is updated by the release workflow. Without Homebrew, install Java as described below and run the jar.
 
+## Install with WinGet (Windows)
+
+The release has portable Windows packages with their own Java runtime, for x64 and arm64. Once the package is in the WinGet repository, this installs it, and Java is not needed:
+
+```powershell
+winget install Eskopp.JavaCrypt
+javacrypt --version
+```
+
+The release workflow submits the package to WinGet automatically from the next release on, and Microsoft has to merge it, so `winget install` does not work yet. Until then, download `JavaCrypt-<version>-windows-<x64|arm64>.zip` from the release, unpack it and run `JavaCrypt.exe` in the folder. The executable is not code-signed, so Windows SmartScreen may show a warning.
+
 ## Install Java
 
 The only thing you need to install yourself is a JDK (17 or newer).
