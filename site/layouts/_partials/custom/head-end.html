@@ -1,0 +1,13 @@
+{{- if hugo.IsProduction }}
+<script>
+  (() => {
+    if (location.hostname !== 'javacrypt.erikskopp.de') return;
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = 'https://www.googletagmanager.com/gtm.js?id=GTM-59R4T43W';
+    document.head.append(script);
+  })();
+</script>
+{{- end }}
