@@ -10,3 +10,8 @@ updates:
     schedule:
       interval: "daily"
 
+
+  - package-ecosystem: "npm"
+    directory: "/presentation-web"
+    schedule:
+      interval: "daily"
