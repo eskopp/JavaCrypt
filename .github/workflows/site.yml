@@ -115,6 +115,14 @@ jobs:
           # The menu and the start page lead to /slides/
           grep -q 'href=/slides/' site/public/index.html
 
+      - name: Keep the PDF for the backup
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v7
+        with:
+          name: pdf
+          path: presentation/javacrypt.pdf
+          if-no-files-found: error
+
       - name: Keep the project page for deployment
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@v5
@@ -138,3 +146,50 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v5
+
+  backup:
+    # Copies the PDFs to the Nextcloud (https://cloud.erikskopp.de, folder Projects/JavaCrypt). Only on main. It runs next to the
+    # deploy, so a failing upload turns the run red but does not stop the page. Needs the repository secrets
+    # NEXTCLOUD_USER and NEXTCLOUD_APP_PASSWORD. The Nextcloud keeps the older versions of a file itself.
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      NEXTCLOUD_URL: https://cloud.erikskopp.de
+      NEXTCLOUD_FOLDER: Projects/JavaCrypt
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: pdf
+          path: pdf
+
+      - name: Upload the PDFs to the Nextcloud
+        shell: bash
+        env:
+          NEXTCLOUD_USER: ${{ secrets.NEXTCLOUD_USER }}
+          NEXTCLOUD_APP_PASSWORD: ${{ secrets.NEXTCLOUD_APP_PASSWORD }}
+        run: |
+          set -eu
+          if [ -z "$NEXTCLOUD_USER" ] || [ -z "$NEXTCLOUD_APP_PASSWORD" ]; then
+            echo "The secrets NEXTCLOUD_USER and NEXTCLOUD_APP_PASSWORD are not set"
+            exit 1
+          fi
+          base="$NEXTCLOUD_URL/remote.php/dav/files/$NEXTCLOUD_USER"
+          # Create the folders one level after the other. MKCOL answers 201 for a new folder and 405 for an existing one.
+          folder=""
+          for part in ${NEXTCLOUD_FOLDER//\// }; do
+            folder="$folder/$part"
+            code=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+              --user "$NEXTCLOUD_USER:$NEXTCLOUD_APP_PASSWORD" --request MKCOL "$base$folder/")
+            case "$code" in
+              201|405) ;;
+              *) echo "Creating $folder failed with HTTP $code"; exit 1 ;;
+            esac
+          done
+          for file in pdf/*.pdf; do
+            curl --fail --silent --show-error --user "$NEXTCLOUD_USER:$NEXTCLOUD_APP_PASSWORD" \
+              --upload-file "$file" "$base/$NEXTCLOUD_FOLDER/$(basename "$file")"
+            echo "Uploaded $(basename "$file")"
+          done
