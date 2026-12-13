@@ -8,13 +8,13 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
   use: {
-    baseURL: `http://127.0.0.1:${port}/presentation/`,
+    baseURL: `http://127.0.0.1:${port}/slides/`,
   },
   projects: [{ name: "chromium", use: { browserName: "chromium" } }],
   webServer: {
     command: "node scripts/serve.mjs",
     env: { PORT: String(port) },
-    url: `http://127.0.0.1:${port}/presentation/`,
+    url: `http://127.0.0.1:${port}/slides/`,
     reuseExistingServer: !process.env.CI,
   },
 });

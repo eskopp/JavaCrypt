@@ -1,4 +1,4 @@
-// Serves dist/ at /presentation/ and the PDF at /pdf/javacrypt.pdf, the same addresses as on the project page.
+// Serves dist/ at /slides/ and the PDF at /pdf/javacrypt.pdf, the same addresses as on the project page.
 import { createReadStream, existsSync, statSync } from "node:fs";
 import { createServer } from "node:http";
 import { dirname, extname, join, normalize } from "node:path";
@@ -26,15 +26,15 @@ function send(response, file) {
 createServer((request, response) => {
   const path = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
   if (path === "/") {
-    response.writeHead(302, { Location: "/presentation/" }).end();
+    response.writeHead(302, { Location: "/slides/" }).end();
     return;
   }
   if (path === "/pdf/javacrypt.pdf" && existsSync(pdf)) {
     send(response, pdf);
     return;
   }
-  if (path.startsWith("/presentation/")) {
-    let file = normalize(join(dist, path.slice("/presentation/".length)));
+  if (path.startsWith("/slides/")) {
+    let file = normalize(join(dist, path.slice("/slides/".length)));
     if (file.startsWith(dist) && existsSync(file) && statSync(file).isDirectory()) {
       file = join(file, "index.html");
     }
@@ -45,5 +45,5 @@ createServer((request, response) => {
   }
   response.writeHead(404, { "Content-Type": "text/plain" }).end("Not found");
 }).listen(port, "127.0.0.1", () => {
-  console.log(`http://127.0.0.1:${port}/presentation/`);
+  console.log(`http://127.0.0.1:${port}/slides/`);
 });
