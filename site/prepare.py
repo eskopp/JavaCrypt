@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
-"""Prepare the Hugo site: copy the Markdown documents of the repository into the site and render the slides.
+"""Prepare the Hugo site: copy the Markdown documents of the repository into the site and the PDF of the slides.
 
 The documents stay where they are, this script only copies them, adds the front matter and rewrites links.
-Run from the repository root or from site/. Needs pdftoppm and pdftotext (poppler) for the slides.
+Run from the repository root or from site/. The web presentation is not part of the Hugo site, see presentation-web/.
 Usage: python3 site/prepare.py [--pdf-dir DIR] [--docs-only]
 """
 import argparse
 import posixpath
 import re
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -26,11 +25,8 @@ DOCS = [
     ("CHANGELOG.md", "changelog", None),
 ]
 
-# The presentation: (name of the folder under static/slides, PDF built from presentation/)
-PRESENTATIONS = [("javacrypt", "presentation/javacrypt.pdf")]
 # PDFs offered for download: (file name, where the build leaves it)
 PDFS = [("javacrypt.pdf", "presentation/javacrypt.pdf")]
-SLIDE_WIDTH = 1600
 
 LINK = re.compile(r"(?<!!)\[([^\]]*)\]\(([^)\s]+)\)")
 ALERT = re.compile(r"^> \[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\n((?:>.*\n?)*)", re.MULTILINE)
@@ -85,25 +81,6 @@ def find(relative: str, pdf_dir: Path | None) -> Path | None:
     return next((c for c in candidates if c.is_file()), None)
 
 
-def render_slides(pdf_dir: Path | None) -> None:
-    for name, relative in PRESENTATIONS:
-        pdf = find(relative, pdf_dir)
-        out = SITE / "static" / "slides" / name
-        shutil.rmtree(out, ignore_errors=True)
-        out.mkdir(parents=True)
-        if not pdf:
-            sys.exit(f"slides: {relative} not found, build the presentation first")
-        subprocess.run(["pdftoppm", "-png", "-scale-to-x", str(SLIDE_WIDTH), "-scale-to-y", "-1",
-                        str(pdf), str(out / "slide")], check=True)
-        pages = sorted(out.glob("slide-*.png"))
-        for index, image in enumerate(pages, start=1):
-            number = f"{index:02d}"
-            image.rename(out / f"slide-{number}.png")
-            subprocess.run(["pdftotext", "-f", str(index), "-l", str(index), "-layout", str(pdf),
-                            str(out / f"slide-{number}.txt")], check=True)
-        print(f"slides: {name}, {len(pages)} slides")
-
-
 def copy_pdfs(pdf_dir: Path | None) -> None:
     out = SITE / "static" / "pdf"
     shutil.rmtree(out, ignore_errors=True)
@@ -119,11 +96,10 @@ def copy_pdfs(pdf_dir: Path | None) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--pdf-dir", type=Path, help="folder with the built PDF (default: where the build leaves it)")
-    parser.add_argument("--docs-only", action="store_true", help="only sync the documents, skip slides and PDF")
+    parser.add_argument("--docs-only", action="store_true", help="only sync the documents, skip the PDF")
     args = parser.parse_args()
     sync_docs()
     if not args.docs_only:
-        render_slides(args.pdf_dir)
         copy_pdfs(args.pdf_dir)
 
 
