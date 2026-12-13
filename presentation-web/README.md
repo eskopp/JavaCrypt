@@ -23,7 +23,7 @@ npx playwright install chromium   # once
 npm test
 ```
 
-The tests (Playwright, `tests/`) open every slide in seven window sizes (16:9 from 800 to 3840 pixels wide, a 4:3 projector, a phone) and check that nothing is cut off or runs into the footer. They also check the keys, the buttons, full screen, that nothing moves, that no request leaves the own host, that formulas and chemistry formulas render, and that `dist/` contains no file that is not used. They run in the workflow `site.yml`, and a failure fails the workflow.
+The tests (Playwright, `tests/`) open every slide in seven window sizes (16:9 from 800 to 3840 pixels wide, a 4:3 projector, a phone) and check that nothing is cut off or runs into the footer. They also check the keys, the buttons, full screen, that nothing moves, that no request leaves the own host, that formulas and chemistry formulas render, and that `dist/` contains no file that is not used. They also compare the slides with `../presentation/javacrypt.pdf`: the same number of slides, the same title and subtitle on every slide. Without the PDF these two checks are skipped on your machine (in the workflow a missing PDF fails them). They run in the workflow `site.yml`, and a failure fails the workflow.
 
 `npm run screenshots` writes a picture of every slide to `screenshots/` (16:9 and 4:3) for a look by eye. Do that after every change of a slide, the tests do not see what looks wrong.
 
@@ -61,7 +61,7 @@ A slide is a `<section data-section="Name of the section">` in `src/index.html`.
 
 ## Figures from TikZ
 
-`figures-src/name.tex` is a standalone TikZ file, `figures-src/make.sh` turns every one of them into `src/figures/name.svg` (needs `latex` and `dvisvgm`). The text of the figure becomes paths, so write an `alt` text where it is used. The SVG is committed, the build needs no LaTeX.
+`figures-src/name.tex` is a standalone TikZ file (the colours and styles are in `figure-styles.tex`), `figures-src/make.sh` turns every one of them into `src/figures/name.svg` (needs `latex` and `dvisvgm`). The size of an SVG is the size on the slide, a figure that was scaled in Beamer gets its width in the `style` attribute of the `<img>`. The text of the figure becomes paths, so write an `alt` text where it is used. The SVG is committed, the build needs no LaTeX.
 
 ## Dependencies
 
