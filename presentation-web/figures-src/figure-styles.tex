@@ -1,0 +1,30 @@
+% Colours and TikZ styles shared by the figures. Same definitions as in ../../presentation/javacrypt.tex
+% and the TUIl colour theme. Not a figure itself, make.sh skips it.
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{sansmath}
+\usepackage{xcolor}
+\definecolor{TUIl-orange}{RGB}{255, 121, 0}
+\definecolor{TUIl-blue}{RGB}{0, 51, 89}
+\definecolor{TUIl-green}{RGB}{0, 116, 122}
+\definecolor{TUIl-grey}{RGB}{165, 165, 165}
+\usetikzlibrary{shapes.geometric, shapes.multipart, arrows.meta, positioning, calc, decorations.pathreplacing}
+\newcommand{\code}[1]{\texttt{\small #1}}
+\AtBeginDocument{\color{TUIl-blue}\sansmath}
+
+\tikzset{
+  flow/.style={rounded corners=2pt, draw=TUIl-blue, fill=TUIl-blue!8, align=center, font=\scriptsize, minimum height=9mm, inner sep=2pt, text width=2.3cm},
+  dec/.style={diamond, aspect=2, draw=TUIl-orange, fill=TUIl-orange!12, align=center, font=\scriptsize, inner sep=1pt, minimum width=1.9cm, minimum height=1.1cm},
+  ok/.style={flow, draw=TUIl-green, fill=TUIl-green!12},
+  bad/.style={flow, draw=red!70!black, fill=red!8},
+  key/.style={flow, draw=TUIl-orange, fill=TUIl-orange!15},
+  arr/.style={-{Stealth[length=2mm]}, thick, TUIl-blue},
+  lab/.style={font=\tiny, inner sep=1.5pt}
+}
+\tikzset{
+  cls/.style={rectangle split, rectangle split parts=2, draw=#1, fill=#1!6, rectangle split part fill={#1!25, #1!6},
+              text width=3.3cm, font=\scriptsize, inner sep=3pt, align=left, rounded corners=3pt, line width=0.7pt},
+  cls/.default=TUIl-blue,
+  uses/.style={dashed, thick, -{Latex[open, length=2.4mm]}, TUIl-blue!80}
+}

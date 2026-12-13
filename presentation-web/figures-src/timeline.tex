@@ -1,25 +1,17 @@
-% Source of src/figures/timeline.svg, the timeline of the slide "From a school project to version 3".
-% Same TikZ code as in ../../presentation/javacrypt.tex. Build with make.sh.
+% Source of src/figures/timeline.svg. The TikZ code is the one of ../../presentation/javacrypt.tex.
 \documentclass[tikz,border=4pt,11pt]{standalone}
-\usepackage[T1]{fontenc}
-\usepackage{helvet}
-\renewcommand{\familydefault}{\sfdefault}
-\usepackage{xcolor}
-\definecolor{TUIl-orange}{RGB}{255, 121, 0}
-\definecolor{TUIl-blue}{RGB}{0, 51, 89}
-\AtBeginDocument{\color{TUIl-blue}}
-
+\input{figure-styles}
 \begin{document}
-  \begin{tikzpicture}[font=\scriptsize, x=1cm, y=1cm]
-    \draw[very thick, TUIl-blue] (0,0) -- (13.6,0);
-    \foreach \x/\year/\txt in {0.5/2018/{Written for the\\seminar course},
-                               3.7/2023/{Published,\\version 1.0.4},
-                               6.9/2026/{Version 2:\\Maven, tests},
-                               10.1/2026/{Version 3:\\new encryption},
-                               13.1/2026/{Version 3.0.1:\\a fix}} {
-      \fill[TUIl-orange] (\x,0) circle (0.13);
-      \node[above=3mm, font=\footnotesize\bfseries, TUIl-orange] at (\x,0) {\year};
-      \node[below=3mm, align=center] at (\x,0) {\txt};
-    }
-  \end{tikzpicture}
+\begin{tikzpicture}[font=\scriptsize, x=1cm, y=1cm]
+  \draw[very thick, TUIl-blue] (0,0) -- (13.6,0);
+  \foreach \x/\year/\txt in {0.5/2018/{Written for the\\seminar course},
+                             3.7/2023/{Published,\\version 1.0.4},
+                             6.9/2026/{Version 2:\\Maven, tests},
+                             10.1/2026/{Version 3:\\new encryption},
+                             13.1/2026/{Version 3.0.1:\\a fix}} {
+    \fill[TUIl-orange] (\x,0) circle (0.13);
+    \node[above=3mm, font=\footnotesize\bfseries, TUIl-orange] at (\x,0) {\year};
+    \node[below=3mm, align=center] at (\x,0) {\txt};
+  }
+\end{tikzpicture}
 \end{document}

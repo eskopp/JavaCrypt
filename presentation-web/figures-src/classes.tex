@@ -1,0 +1,24 @@
+% Source of src/figures/classes.svg. The TikZ code is the one of ../../presentation/javacrypt.tex.
+\documentclass[tikz,border=4pt,11pt]{standalone}
+\input{figure-styles}
+\begin{document}
+\begin{tikzpicture}[>=stealth]
+  \node[cls=TUIl-orange] (main) at (1.95,0) {\textbf{JavaCryptMain}\nodepart{second}+ main(args)\\ $\sim$ execute(args)};
+  \node[cls=TUIl-orange] (cmd) at (5.85,0) {\textbf{Commands}\nodepart{second}$\sim$ genKeys, encrypt\\ $\sim$ decrypt, copy};
+  \node[cls=TUIl-orange] (ansi) at (9.75,0) {\textbf{Ansi}\nodepart{second}$\sim$ bold, green, red\\ $\sim$ yellow, cyan};
+  \node[cls=TUIl-blue] (cipher) at (0,-2.6) {\textbf{HybridCipher}\nodepart{second}+ encrypt(in, out, key)\\ + decrypt(in, out, key)};
+  \node[cls=TUIl-green] (keys) at (3.9,-2.6) {\textbf{PemKeys}\nodepart{second}+ generate()\\ + readPublic, readPrivate\\ + writePublic, writePrivate};
+  \node[cls=TUIl-grey!70!black] (proc) at (7.8,-2.6) {\textbf{FileProcessor}\nodepart{second}+ process(source, target,\\ \hspace{3mm}overwrite, operation)};
+  \node[cls=TUIl-grey!70!black] (prog) at (11.7,-2.6) {\textbf{ProgressInputStream}\nodepart{second}{\itshape extends} FilterInputStream\\ + read()};
+  \node[cls=TUIl-blue] (exf) at (0,-4.9) {\textbf{InvalidFileException}\nodepart{second}{\itshape extends} IOException};
+  \node[cls=TUIl-green] (exk) at (3.9,-4.9) {\textbf{InvalidKeyFileException}\nodepart{second}{\itshape extends} IOException};
+  \draw[uses] (main) -- (cmd);
+  \draw[uses] (cmd) -- (ansi);
+  \draw[uses] (cmd.south) ++(-1.2,0) -- (cipher.north);
+  \draw[uses] (cmd.south) ++(-0.4,0) -- (keys.north);
+  \draw[uses] (cmd.south) ++(0.4,0) -- (proc.north);
+  \draw[uses] (cmd.south) ++(1.2,0) -- (prog.north);
+  \draw[uses] (cipher.south) -- (exf.north);
+  \draw[uses] (keys.south) -- (exk.north);
+\end{tikzpicture}
+\end{document}
