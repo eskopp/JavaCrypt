@@ -2,6 +2,8 @@ name: site
 
 # Builds the project page (javacrypt.erikskopp.de) from the documents and the slides of the repository and publishes it
 # from main. The slides are built from LaTeX, their PDF is a build result and is not kept in the repository.
+# The web presentation (presentation-web/, Reveal.js) is built and tested on its own and then added to the page
+# under /presentation/. A failing test fails this workflow.
 # Pull requests build the page too, so a broken page shows up before the merge, but they never publish it.
 
 on:
@@ -10,6 +12,7 @@ on:
     paths:
       - "site/**"
       - "presentation/**"
+      - "presentation-web/**"
       - "docs/**"
       - "Readme.md"
       - "SECURITY.md"
@@ -19,6 +22,7 @@ on:
     paths:
       - "site/**"
       - "presentation/**"
+      - "presentation-web/**"
       - "docs/**"
       - "Readme.md"
       - "SECURITY.md"
@@ -54,6 +58,32 @@ jobs:
           pdflatex -interaction=nonstopmode -halt-on-error -file-line-error javacrypt.tex
           pdflatex -interaction=nonstopmode -halt-on-error -file-line-error javacrypt.tex
 
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: presentation-web/package-lock.json
+
+      - name: Install the dependencies of the web presentation
+        working-directory: presentation-web
+        run: npm ci
+
+      - name: Install the browser for the tests
+        working-directory: presentation-web
+        run: npx playwright install --with-deps chromium
+
+      - name: Test the web presentation
+        working-directory: presentation-web
+        run: npm test
+
+      - name: Keep the test report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: presentation-web/playwright-report
+
       - name: Install Go and Hugo
         uses: actions/setup-go@v7
         with:
@@ -69,6 +99,11 @@ jobs:
 
       - name: Build the project page
         run: hugo --source site --minify
+
+      - name: Add the web presentation to the project page
+        run: |
+          mkdir site/public/presentation
+          cp -r presentation-web/dist/. site/public/presentation/
 
       - name: Keep the project page for deployment
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

@@ -1,0 +1,24 @@
+{
+  "name": "javacrypt-presentation",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Web presentation for JavaCrypt (Reveal.js), independent of the project page",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/build.mjs && node scripts/serve.mjs",
+    "test": "node scripts/build.mjs && playwright test",
+    "screenshots": "node scripts/build.mjs && node scripts/screenshots.mjs"
+  },
+  "dependencies": {
+    "@fontsource/arimo": "5.3.1",
+    "katex": "0.19.1",
+    "reveal.js": "6.0.2"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.62.0"
+  }
+}
