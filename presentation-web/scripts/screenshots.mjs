@@ -14,11 +14,11 @@ const browser = await chromium.launch();
 mkdirSync("screenshots", { recursive: true });
 for (const { name, width, height } of sizes) {
   const page = await browser.newPage({ viewport: { width, height } });
-  await page.goto("http://127.0.0.1:4174/presentation/");
+  await page.goto("http://127.0.0.1:4174/slides/");
   await page.waitForFunction(() => document.querySelector(".reveal.ready"));
   const count = await page.evaluate(() => deck.getTotalSlides());
   for (let n = 1; n <= count; n++) {
-    await page.goto(`http://127.0.0.1:4174/presentation/#/${n}`);
+    await page.goto(`http://127.0.0.1:4174/slides/#/${n}`);
     await page.evaluate(() => document.fonts.ready);
     await page.addStyleTag({ content: ".toolbar { display: none !important; }" });
     await page.screenshot({ path: `screenshots/${name}-${String(n).padStart(2, "0")}.png` });

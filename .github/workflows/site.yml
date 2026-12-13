@@ -3,7 +3,7 @@ name: site
 # Builds the project page (javacrypt.erikskopp.de) from the documents and the slides of the repository and publishes it
 # from main. The slides are built from LaTeX, their PDF is a build result and is not kept in the repository.
 # The web presentation (presentation-web/, Reveal.js) is built and tested on its own and then added to the page
-# under /presentation/. A failing test fails this workflow.
+# under /slides/. A failing test fails this workflow.
 # Pull requests build the page too, so a broken page shows up before the merge, but they never publish it.
 
 on:
@@ -102,17 +102,18 @@ jobs:
 
       - name: Add the web presentation to the project page
         run: |
-          mkdir site/public/presentation
-          cp -r presentation-web/dist/. site/public/presentation/
+          mkdir -p site/public/slides
+          cp -r presentation-web/dist/. site/public/slides/
 
       - name: Check the built page
         run: |
-          test -f site/public/presentation/index.html
-          test -f site/public/slides/index.html
+          # /slides/ is the web presentation, the two other pages are redirects from the old addresses
+          grep -q 'class="reveal"' site/public/slides/index.html
           test -f site/public/slides/javacrypt/index.html
+          test -f site/public/presentation/index.html
           test -f site/public/pdf/javacrypt.pdf
-          # No page may still link to the old viewer (the two redirect pages are the only ones left under /slides/)
-          if grep -rlE 'href=["'"'"']?/?slides/' site/public --include=index.html --exclude-dir=slides; then exit 1; fi
+          # The menu and the start page lead to /slides/
+          grep -q 'href=/slides/' site/public/index.html
 
       - name: Keep the project page for deployment
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
