@@ -1,6 +1,6 @@
 # Presentation
 
-Slides that show how JavaCrypt works, written in LaTeX (Beamer) in English. They are also shown on the project page.
+Slides that show how JavaCrypt works, written in LaTeX (Beamer) in English. They are also shown on the project page, as a web presentation (`../presentation-web`) and as a PDF download.
 
 Build the PDF with a TeX Live installation that has Beamer and TikZ:
 

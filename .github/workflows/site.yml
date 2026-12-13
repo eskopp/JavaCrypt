@@ -94,7 +94,7 @@ jobs:
           hugo-version: "0.170.1"
           extended: true
 
-      - name: Prepare the project page (documents, slides as images, PDF)
+      - name: Prepare the project page (documents and PDF)
         run: python3 site/prepare.py
 
       - name: Build the project page
@@ -104,6 +104,15 @@ jobs:
         run: |
           mkdir site/public/presentation
           cp -r presentation-web/dist/. site/public/presentation/
+
+      - name: Check the built page
+        run: |
+          test -f site/public/presentation/index.html
+          test -f site/public/slides/index.html
+          test -f site/public/slides/javacrypt/index.html
+          test -f site/public/pdf/javacrypt.pdf
+          # No page may still link to the old viewer (the two redirect pages are the only ones left under /slides/)
+          if grep -rlE 'href=["'"'"']?/?slides/' site/public --include=index.html --exclude-dir=slides; then exit 1; fi
 
       - name: Keep the project page for deployment
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
