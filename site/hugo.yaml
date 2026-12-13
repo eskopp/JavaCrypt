@@ -22,7 +22,7 @@ menu:
       pageRef: /docs
       weight: 1
     - name: Presentation
-      pageRef: /slides
+      url: /presentation/
       weight: 2
     - name: History
       pageRef: /history
