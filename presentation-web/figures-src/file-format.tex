@@ -1,0 +1,24 @@
+% Source of src/figures/file-format.svg. The TikZ code is the one of ../../presentation/javacrypt.tex.
+\documentclass[tikz,border=4pt,11pt]{standalone}
+\input{figure-styles}
+\begin{document}
+\begin{tikzpicture}[font=\scriptsize, x=1mm, y=1mm,
+  f/.style={draw=TUIl-blue, fill=TUIl-blue!10, minimum height=9mm, inner sep=1pt, align=center},
+  g/.style={f, draw=TUIl-orange, fill=TUIl-orange!18}]
+  \node[font=\footnotesize\bfseries, anchor=west] at (0,19) {The header in detail};
+  \node[g, minimum width=19mm, anchor=west] (m) at (0,11) {magic\\6 bytes};
+  \node[g, minimum width=15mm, anchor=west] (v) at (19,11) {version\\1 byte};
+  \node[g, minimum width=20mm, anchor=west] (c) at (34,11) {chunk size\\4 bytes};
+  \node[g, minimum width=19mm, anchor=west] (l) at (54,11) {key length\\2 bytes};
+  \node[g, minimum width=36mm, anchor=west] (w) at (73,11) {wrapped key\\$L$ bytes (384 for RSA-3072)};
+  \node[g, minimum width=26mm, anchor=west] (n) at (109,11) {nonce prefix\\7 bytes};
+  \node[font=\footnotesize\bfseries, anchor=west] at (0,-1) {The whole file};
+  \node[g, minimum width=36mm, anchor=west] (h) at (0,-9) {header, $20+L$ bytes\\404 for RSA-3072};
+  \node[f, minimum width=26mm, anchor=west] at (36,-9) {chunk 0};
+  \node[f, minimum width=26mm, anchor=west] at (62,-9) {chunk 1};
+  \node[f, minimum width=14mm, anchor=west] at (88,-9) {\dots};
+  \node[f, minimum width=33mm, anchor=west, draw=TUIl-green, fill=TUIl-green!12] at (102,-9) {last chunk};
+  \draw[dashed, TUIl-orange] (m.south west) -- (h.north west);
+  \draw[dashed, TUIl-orange] (n.south east) -- (h.north east);
+\end{tikzpicture}
+\end{document}

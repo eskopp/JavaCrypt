@@ -1,0 +1,14 @@
+% Source of src/figures/hybrid-encryption.svg. The TikZ code is the one of ../../presentation/javacrypt.tex.
+\documentclass[tikz,border=4pt,11pt]{standalone}
+\input{figure-styles}
+\begin{document}
+\begin{tikzpicture}
+  \node[flow] (file) at (0,0) {Plain file};
+  \node[ok] (cipher) at (7.2,0) {Encrypted chunks};
+  \draw[arr] (file) -- node[above, lab, text width=4cm, align=center] {AES-256-GCM,\\a new random key for every file} (cipher);
+  \node[key] (aes) at (0,-2.2) {AES key (32 bytes)};
+  \node[key] (wrapped) at (7.2,-2.2) {Wrapped key};
+  \draw[arr] (aes) -- node[above, lab, text width=4cm, align=center] {RSA-OAEP with the public key} (wrapped);
+  \draw[arr, dashed, TUIl-orange] (aes.north) -- (file.south) node[midway, right, lab] {encrypts};
+\end{tikzpicture}
+\end{document}

@@ -33,17 +33,19 @@ a9 af e0 df e9 18 75 3b 75 f5 5b e0 5d 22 51 9c</pre>
       <section data-section="Introduction">
         <h2>What is JavaCrypt?</h2>
         <p class="subtitle">A small command-line tool, written in Java without dependencies</p>
-        <div class="content columns">
-          <ul class="wide">
-            <li>Encrypts and decrypts files, makes RSA key pairs, copies files</li>
-            <li>Needs only a JDK (17 or newer), everything comes from the Java standard library</li>
-            <li><strong>2018:</strong> written for the seminar course of the Abitur, the German school-leaving exam</li>
-            <li><strong>2026:</strong> rebuilt with a new encryption, a documented file format and a test suite</li>
-            <li>MIT license, source and releases on GitHub</li>
-          </ul>
-          <div class="block alert narrow">
-            <div class="block-title">A demo</div>
-            <div class="block-body">JavaCrypt has not been audited by anyone. It is not meant to protect real data.</div>
+        <div class="content">
+          <div class="columns">
+            <ul class="wide">
+              <li>Encrypts and decrypts files, makes RSA key pairs, copies files</li>
+              <li>Needs only a JDK (17 or newer), everything comes from the Java standard library</li>
+              <li><strong>2018:</strong> written for the seminar course of the Abitur, the German school-leaving exam</li>
+              <li><strong>2026:</strong> rebuilt with a new encryption, a documented file format and a test suite</li>
+              <li>MIT license, source and releases on GitHub</li>
+            </ul>
+            <div class="block alert narrow">
+              <div class="block-title">A demo</div>
+              <div class="block-body">JavaCrypt has not been audited by anyone. It is not meant to protect real data.</div>
+            </div>
           </div>
         </div>
       </section>
@@ -66,6 +68,71 @@ $ java -jar JavaCrypt.jar -copy report.txt backup.txt</pre>
         </div>
       </section>
 
+      <section data-section="Why AES and RSA">
+        <h2>Two kinds of ciphers</h2>
+        <p class="subtitle">One key for both sides, or a pair of keys</p>
+        <div class="content">
+          <table class="grid">
+            <colgroup><col style="width: 242px"><col style="width: 482px"><col style="width: 448px"></colgroup>
+            <thead><tr><th></th><th>AES (symmetric)</th><th>RSA (asymmetric)</th></tr></thead>
+            <tbody>
+              <tr><td>Keys</td><td>one secret key, the same for encrypting and decrypting</td><td>a pair: the public key encrypts, the private key decrypts</td></tr>
+              <tr><td>Speed</td><td>very fast, often with help from the processor</td><td>much slower, by orders of magnitude</td></tr>
+              <tr><td>Data</td><td>any amount, in blocks of 16 bytes</td><td>only a little, less than the size of the key</td></tr>
+              <tr><td>Problem</td><td>how does the other side get the key?</td><td>the public key can be handed out freely</td></tr>
+              <tr><td>In JavaCrypt</td><td>encrypts the file</td><td>protects the AES key</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section data-section="Why AES and RSA">
+        <h2>Why both together?</h2>
+        <p class="subtitle">Each one makes up for what the other lacks</p>
+        <div class="content">
+          <div class="columns blocks" style="margin-left: -28px">
+            <div class="stack" style="flex-basis: 611px">
+              <div class="block">
+                <div class="block-title">AES alone</div>
+                <div class="block-body">Fast and strong, but sender and receiver must already share a secret key</div>
+              </div>
+              <div class="block">
+                <div class="block-title">RSA alone</div>
+                <div class="block-body">Solves the key problem, but is slow and takes little data: 318 bytes at most with a 3072 bit key and OAEP</div>
+              </div>
+            </div>
+            <div class="stack" style="flex-basis: 561px">
+              <div class="block alert">
+                <div class="block-title">Version 2 used RSA alone</div>
+                <div class="block-body">100 byte blocks with a 1024 bit key (117 bytes was the limit), all of them slow, and nothing checked the result</div>
+              </div>
+              <div class="block">
+                <div class="block-title">Version 3 uses both</div>
+                <div class="block-body">AES-GCM for the data, RSA only for the 32 byte key</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section data-section="Math basics">
+        <h2>Calculating with remainders</h2>
+        <p class="subtitle">The idea behind RSA</p>
+        <div class="content">
+          <div class="columns" style="gap: 30px">
+            <ul class="small" style="flex-basis: 562px">
+              <li>Like a clock: after 12 it starts again, so $10+5 = 15 \equiv 3 \pmod{12}$</li>
+              <li>$a \bmod n$ is the remainder of $a$ divided by $n$</li>
+              <li>Some numbers have an inverse: $7 \cdot 8 = 56 = 5\cdot 11 + 1$, so $7\cdot 8 \equiv 1 \pmod{11}$</li>
+            </ul>
+            <div class="block" style="flex-basis: 567px">
+              <div class="block-title">Easy one way, hard the other</div>
+              <div class="block-body">A power such as $m^e \bmod n$ is quick to compute, even for huge numbers. Going back from the result to $m$ is practically impossible, unless you know a secret.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section data-section="Math basics">
         <h2>RSA with small numbers</h2>
         <p class="subtitle">The textbook example: the same steps as for a real key</p>
@@ -82,12 +149,263 @@ $ java -jar JavaCrypt.jar -copy report.txt backup.txt</pre>
         </div>
       </section>
 
+      <section data-section="Math basics">
+        <h2>AES and GCM in a nutshell</h2>
+        <p class="subtitle">Mixing the bits, and a checksum that cannot be forged</p>
+        <div class="content">
+          <div class="columns">
+            <div style="flex-basis: 530px">
+              <p class="heading">AES-256</p>
+              <ul class="small">
+                <li>Works on blocks of 16 bytes with a 256 bit key</li>
+                <li>14 rounds, each of four steps: replace the bytes, shift the rows, mix the columns, add a part of the key</li>
+              </ul>
+            </div>
+            <div style="flex-basis: 580px">
+              <p class="heading">GCM mode</p>
+              <ul class="small">
+                <li>Encrypts a counter and combines it with the data (XOR), so any length works</li>
+                <li>Adds a 16 byte <strong>tag</strong> over the data and the header</li>
+                <li>The tag only matches if nothing changed. Never reuse a nonce with the same key</li>
+              </ul>
+            </div>
+          </div>
+          <p class="foot">JavaCrypt: a new key for every file, and the nonce is a random prefix, the chunk index and a last flag.</p>
+        </div>
+      </section>
+
+      <section data-section="Encryption">
+        <h2>The idea: hybrid encryption</h2>
+        <p class="subtitle">A fast cipher for the data, RSA only for the key</p>
+        <div class="content">
+          <img class="figure" src="figures/hybrid-encryption.svg" style="width: 920px" alt="Diagram: the plain file is encrypted with AES-256-GCM using a new random key for every file and becomes the encrypted chunks. The AES key of 32 bytes is encrypted with RSA-OAEP and the public key and becomes the wrapped key.">
+          <p class="foot centered">Both end up in one file: the wrapped key in the header, the encrypted chunks after it.<br>Only the private key can unwrap the AES key, and only the AES key opens the chunks.</p>
+        </div>
+      </section>
+
+      <section data-section="Encryption">
+        <h2>What was wrong before</h2>
+        <p class="subtitle">Versions up to 2.x compared with version 3</p>
+        <div class="content">
+          <table class="grid">
+            <colgroup><col style="width: 250px"><col style="width: 475px"><col style="width: 475px"></colgroup>
+            <thead><tr><th></th><th>Up to version 2</th><th>Version 3</th></tr></thead>
+            <tbody class="loose">
+              <tr><td>Cipher</td><td>every 100 byte block on its own with RSA</td><td>AES-256-GCM, only the key uses RSA</td></tr>
+              <tr><td>Key length</td><td>1024 bit RSA</td><td>3072 bit RSA with OAEP</td></tr>
+              <tr><td>Tampering</td><td>not detected, blocks could be removed or swapped</td><td>detected, nothing is released after an error</td></tr>
+              <tr><td>Key files</td><td>serialized Java objects</td><td>standard PEM files</td></tr>
+              <tr><td>File format</td><td>none written down</td><td>specified in a document</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section data-section="Encryption">
+        <h2>The keys</h2>
+        <p class="subtitle">Standard files that other tools can read</p>
+        <div class="content">
+          <ul>
+            <li><strong>RSA with 3072 bit</strong>, made with <code>-genkeys</code></li>
+            <li><strong>PEM files:</strong> PKCS#8 for the private key, X.509 for the public key. <code>openssl</code> reads both</li>
+            <li>The private key file can only be read by its owner (<code>rw-------</code>) on Linux and macOS</li>
+            <li>An existing key file is not overwritten without <code>-f</code></li>
+            <li>Reading a key file is strict: a public key where a private key is needed, a file that is no key, or a PKCS#1 key get a clear message</li>
+          </ul>
+          <p class="small">Not included yet: a passphrase for the private key.</p>
+        </div>
+      </section>
+
+      <section data-section="File format">
+        <h2>The encrypted file</h2>
+        <p class="subtitle">A header, then chunks of 64&#8239;KiB</p>
+        <div class="content">
+          <img class="figure" src="figures/file-format.svg" alt="Diagram: the header consists of magic (6 bytes), version (1 byte), chunk size (4 bytes), key length (2 bytes), wrapped key (L bytes, 384 for RSA-3072) and nonce prefix (7 bytes). The whole file is the header of 20 plus L bytes, 404 for RSA-3072, followed by chunk 0, chunk 1, more chunks and the last chunk.">
+          <ul class="small">
+            <li>Every chunk holds up to 65&#8239;536 bytes of data, followed by a 16 byte authentication tag</li>
+            <li>The last chunk is the one at the end of the file. An empty file has one empty chunk</li>
+            <li>All numbers are big-endian. The full description is in <code>docs/FORMAT.md</code></li>
+          </ul>
+        </div>
+      </section>
+
+      <section data-section="File format">
+        <h2>One chunk</h2>
+        <p class="subtitle">What decides whether it is accepted</p>
+        <div class="content">
+          <img class="figure" src="figures/chunk.svg" alt="Diagram: the nonce of chunk i has 12 bytes, a random prefix of 7 bytes from the header, the index i of 4 bytes and a last flag of 1 byte. A stored chunk is the encrypted data of up to 65536 bytes followed by a tag of 16 bytes.">
+          <ul class="small">
+            <li>The <strong>whole header</strong> is checked together with every chunk (associated data)</li>
+            <li>The <strong>index</strong> fixes the position of the chunk, the <strong>last flag</strong> fixes the end of the file</li>
+            <li>AES-GCM checks the tag. If anything differs, the chunk is rejected</li>
+          </ul>
+        </div>
+      </section>
+
+      <section data-section="File format">
+        <h2>What is detected</h2>
+        <p class="subtitle">Each case was tested, also byte by byte</p>
+        <div class="content">
+          <table class="grid">
+            <colgroup><col style="width: 626px"><col style="width: 512px"></colgroup>
+            <thead><tr><th>What happens to the encrypted file</th><th>Result</th></tr></thead>
+            <tbody class="tight">
+              <tr><td>One byte changed, anywhere in the file</td><td>rejected</td></tr>
+              <tr><td>File cut off, at any length</td><td>rejected</td></tr>
+              <tr><td>Data appended at the end</td><td>rejected</td></tr>
+              <tr><td>Two chunks swapped</td><td>rejected</td></tr>
+              <tr><td>A header field changed, for example the chunk size</td><td>rejected</td></tr>
+              <tr><td>Decrypted with the wrong private key</td><td>rejected</td></tr>
+            </tbody>
+          </table>
+          <div class="block spaced">
+            <div class="block-title">Always the same outcome</div>
+            <div class="block-body">An error message, exit code 2, and no output file. An existing file stays as it was.</div>
+          </div>
+        </div>
+      </section>
+
+      <section data-section="Operation">
+        <h2>Writing safely</h2>
+        <p class="subtitle">A failed run never leaves a half-written file</p>
+        <div class="content">
+          <img class="figure" src="figures/writing-safely.svg" style="width: 1180px; margin-left: -20px" alt="Flow chart: open the input and check the output, write a temporary file next to the output that only the owner can read, process chunk by chunk, then ask whether all chunks are ok. If yes, move the file into place. If no, delete the temporary file.">
+          <ul class="small">
+            <li>An existing output file is not replaced without <code>-f</code>, and the input file never is, not even through a link</li>
+            <li>The data of a decryption is only visible after the last chunk was checked</li>
+          </ul>
+        </div>
+      </section>
+
+      <section data-section="Operation">
+        <h2>Large files</h2>
+        <p class="subtitle">Memory use does not depend on the size</p>
+        <div class="content">
+          <div class="columns">
+            <ul class="small" style="flex-basis: 555px">
+              <li>Only two chunks are held in memory</li>
+              <li>A file can have up to $2^{32}$ chunks of 64&#8239;KiB, that is 256&#8239;TiB</li>
+              <li>200 MB take about one second in each direction (measured on a desktop PC)</li>
+              <li>The size is counted as a <code>long</code>, version 2 overflowed above 2&#8239;GiB</li>
+            </ul>
+            <div class="side" style="flex-basis: 500px">
+              <p>In a terminal, files from 8&#8239;MiB show the progress on stderr:</p>
+              <pre class="code small-code">Encrypting 42%</pre>
+              <p class="small">Redirected output stays clean.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section data-section="Operation">
+        <h2>Structure of the code</h2>
+        <p class="subtitle">Four packages, one that knows the others</p>
+        <div class="content">
+          <img class="figure" src="figures/code-structure.svg" alt="Diagram: the package javacrypt (command line: JavaCryptMain, Commands, Ansi) uses the three packages crypto (HybridCipher, the format), keys (PemKeys, PEM files and permissions) and files (FileProcessor, temporary file, no overwrite).">
+          <p class="small centered">The three lower packages do not use each other, so each can be read and tested alone.</p>
+        </div>
+      </section>
+
+      <section data-section="Operation">
+        <h2>The classes</h2>
+        <p class="subtitle">A simple class diagram</p>
+        <div class="content">
+          <img class="figure" style="height: 376px" src="figures/classes.svg" alt="Class diagram. JavaCryptMain uses Commands, Commands uses Ansi, HybridCipher, PemKeys, FileProcessor and ProgressInputStream. HybridCipher throws InvalidFileException and PemKeys throws InvalidKeyFileException.">
+          <p class="note centered">Colours show the packages: orange <code>javacrypt</code>, blue <code>crypto</code>, green <code>keys</code>, grey <code>files</code>. Dashed arrow: uses (the two exceptions are thrown by the class above them). + public, ~ visible in the package.</p>
+        </div>
+      </section>
+
+      <section data-section="Quality">
+        <h2>How it is checked</h2>
+        <p class="subtitle">Tests, build and review</p>
+        <div class="content">
+          <div class="columns blocks" style="margin-left: -11px">
+            <div class="stack" style="flex-basis: 563px">
+              <div class="block">
+                <div class="block-title">103 tests</div>
+                <div class="block-body">Round trips at every chunk border, every changed byte, every cut, files made by hand after the specification</div>
+              </div>
+              <div class="block">
+                <div class="block-title">Checked against broken code</div>
+                <div class="block-body">Tests were run against deliberately broken code, to see that they fail</div>
+              </div>
+            </div>
+            <div class="stack" style="flex-basis: 564px">
+              <div class="block">
+                <div class="block-title">Build</div>
+                <div class="block-body">Linux, Windows and macOS with Java 17, 21 and 25. Same sources, same jar, byte for byte</div>
+              </div>
+              <div class="block">
+                <div class="block-title">Review</div>
+                <div class="block-body">An independent review of the format found a real bug in version 3.0.0, fixed in 3.0.1</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section data-section="Quality">
+        <h2>Older files stay readable</h2>
+        <p class="subtitle">A promise for every later version</p>
+        <div class="content">
+          <ul>
+            <li>The file format has its own <strong>version number</strong>, independent of the program version</li>
+            <li>A new program version must decrypt files of all earlier format versions</li>
+            <li>The repository holds <strong>example files</strong> for each format version, made once with a key only for tests</li>
+            <li>The tests decrypt all of them. If the format changes silently, they fail, and so does raising the version without new example files</li>
+          </ul>
+        </div>
+      </section>
+
+      <section data-section="Quality">
+        <h2>What it does not do</h2>
+        <p class="subtitle">Honest limits</p>
+        <div class="content">
+          <div class="columns blocks" style="margin-left: -11px">
+            <div class="block" style="flex-basis: 563px">
+              <div class="block-title">Included</div>
+              <div class="block-body">
+                <ul class="small">
+                  <li>AES-256-GCM and RSA-OAEP from the standard library</li>
+                  <li>A written specification</li>
+                  <li>Detection of changes</li>
+                </ul>
+              </div>
+            </div>
+            <div class="block alert" style="flex-basis: 564px">
+              <div class="block-title">Not included</div>
+              <div class="block-body">
+                <ul class="small">
+                  <li>No independent audit</li>
+                  <li>No passphrase for the private key</li>
+                  <li>No signature, so a file does not show who wrote it</li>
+                  <li>The size of a file is visible</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section data-section="Wrap-up">
         <h2>From a school project to version 3</h2>
         <p class="subtitle">The milestones</p>
         <div class="content centered">
-          <img class="figure" src="figures/timeline.svg" alt="Timeline: 2018 written for the seminar course, 2023 published as version 1.0.4, 2026 version 2 with Maven and tests, 2026 version 3 with the new encryption, 2026 version 3.0.1 a fix">
+          <img class="figure" style="margin-bottom: 60px" src="figures/timeline.svg" alt="Timeline: 2018 written for the seminar course, 2023 published as version 1.0.4, 2026 version 2 with Maven and tests, 2026 version 3 with the new encryption, 2026 version 3.0.1 a fix">
           <p class="small">Versions 2.1, 3.0 and 3.0.1 were all published on 7 December 2026.</p>
+        </div>
+      </section>
+
+      <section data-section="Wrap-up">
+        <h2>Thank you</h2>
+        <p class="subtitle">JavaCrypt: source, releases and documentation</p>
+        <div class="content">
+          <ul>
+            <li>Source and releases: <strong>github.com/eskopp/JavaCrypt</strong></li>
+            <li>Project page with these slides: <strong>javacrypt.erikskopp.de</strong></li>
+            <li>The file format: <code>docs/FORMAT.md</code>, the limits: <code>SECURITY.md</code></li>
+          </ul>
+          <p class="signature">Erik Skopp</p>
         </div>
       </section>
 

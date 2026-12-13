@@ -8,6 +8,7 @@ cd "$(dirname "$0")"
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 for source in *.tex; do
+  [ "$source" = figure-styles.tex ] && continue
   name=${source%.tex}
   latex -interaction=nonstopmode -halt-on-error -output-directory "$work" "$source" >/dev/null 2>&1
   dvisvgm --no-fonts --output="$work/$name.svg" "$work/$name.dvi" >/dev/null 2>&1

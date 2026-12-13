@@ -1,0 +1,16 @@
+% Source of src/figures/chunk.svg. The TikZ code is the one of ../../presentation/javacrypt.tex.
+\documentclass[tikz,border=4pt,11pt]{standalone}
+\input{figure-styles}
+\begin{document}
+\begin{tikzpicture}[font=\scriptsize, x=1mm, y=1mm,
+  f/.style={draw=TUIl-blue, fill=TUIl-blue!10, minimum height=9mm, inner sep=1pt, align=center},
+  g/.style={f, draw=TUIl-orange, fill=TUIl-orange!18}]
+  \node[font=\footnotesize\bfseries, anchor=west] at (0,22) {Nonce of chunk $i$ (12 bytes)};
+  \node[g, minimum width=50mm, anchor=west] at (0,15) {random prefix from the header\\7 bytes};
+  \node[g, minimum width=39mm, anchor=west, draw=TUIl-green, fill=TUIl-green!12] at (50,15) {index $i$\\4 bytes};
+  \node[g, minimum width=39mm, anchor=west, draw=red!70!black, fill=red!8] at (89,15) {last flag\\1 byte};
+  \node[font=\footnotesize\bfseries, anchor=west] at (0,2) {Stored chunk};
+  \node[f, minimum width=100mm, anchor=west] at (0,-6) {data of the chunk, encrypted\\up to 65\,536 bytes};
+  \node[f, minimum width=28mm, anchor=west, draw=TUIl-green, fill=TUIl-green!12] at (100,-6) {tag\\16 bytes};
+\end{tikzpicture}
+\end{document}

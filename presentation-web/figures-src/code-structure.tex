@@ -1,0 +1,15 @@
+% Source of src/figures/code-structure.svg. The TikZ code is the one of ../../presentation/javacrypt.tex.
+\documentclass[tikz,border=4pt,11pt]{standalone}
+\input{figure-styles}
+\begin{document}
+\begin{tikzpicture}[font=\footnotesize,
+  b/.style={rounded corners=3pt, align=center, inner sep=3mm, text width=3.5cm, minimum height=2.2cm}]
+  \node[b, draw=TUIl-orange, fill=TUIl-orange!15, text width=11.4cm, minimum height=1.6cm] (cli) at (4.2,2.9) {{\normalsize\textbf{javacrypt}} \quad command line\\ JavaCryptMain, Commands, Ansi};
+  \node[b, draw=TUIl-blue, fill=TUIl-blue!8] (crypto) at (0,0) {{\normalsize\textbf{crypto}}\\ HybridCipher\\ the format};
+  \node[b, draw=TUIl-blue, fill=TUIl-blue!8] (keys) at (4.2,0) {{\normalsize\textbf{keys}}\\ PemKeys\\ PEM files, permissions};
+  \node[b, draw=TUIl-blue, fill=TUIl-blue!8] (files) at (8.4,0) {{\normalsize\textbf{files}}\\ FileProcessor\\ temporary file, no overwrite};
+  \draw[arr] (cli.south west) ++(1.2,0) -- (crypto.north);
+  \draw[arr] (cli.south) -- (keys.north);
+  \draw[arr] (cli.south east) ++(-1.2,0) -- (files.north);
+\end{tikzpicture}
+\end{document}

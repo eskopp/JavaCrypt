@@ -1,0 +1,16 @@
+% Source of src/figures/writing-safely.svg. The TikZ code is the one of ../../presentation/javacrypt.tex.
+\documentclass[tikz,border=4pt,11pt]{standalone}
+\input{figure-styles}
+\begin{document}
+\begin{tikzpicture}
+  \node[flow] (a) at (0,0) {Open the input, check the output};
+  \node[flow] (b) at (3.2,0) {Temporary file next to the output, owner only};
+  \node[flow] (c) at (6.4,0) {Process chunk by chunk};
+  \node[dec] (d) at (9.6,0) {All\\chunks ok?};
+  \node[ok] (e) at (12.8,0) {Move the file into place};
+  \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+  \draw[arr] (d) -- node[above, lab] {yes} (e);
+  \node[bad] (x) at (9.6,-2.2) {Delete the temporary file};
+  \draw[arr, red!70!black] (d) -- node[right, lab] {no} (x);
+\end{tikzpicture}
+\end{document}

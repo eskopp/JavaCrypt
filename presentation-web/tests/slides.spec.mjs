@@ -1,4 +1,12 @@
 import { expect, test } from "@playwright/test";
+import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const pdf = join(dirname(fileURLToPath(import.meta.url)), "../../presentation/javacrypt.pdf");
+const pdfText = (page) => execFileSync("pdftotext", ["-f", String(page), "-l", String(page), pdf, "-"], { encoding: "utf8" });
+const plain = (text) => text.replace(/[\u202f\u00a0]/g, " ").replace(/\s+/g, " ").trim();
 
 const viewports = [
   { width: 1920, height: 1080 },
@@ -208,5 +216,32 @@ test.describe("math", () => {
     const html = await page.evaluate(() => katex.renderToString("\\ce{2H2 + O2 -> 2H2O}", { throwOnError: false }));
     expect(html).toContain('class="katex"');
     expect(html).not.toContain("katex-error");
+  });
+});
+
+test.describe("same content as the PDF", () => {
+  // Without a PDF the checks are skipped on a developer machine, in the CI a missing PDF fails them
+  test.skip(!existsSync(pdf) && !process.env.CI, "build ../presentation/javacrypt.pdf to run these checks");
+
+  test("one slide for every PDF page", async ({ page }) => {
+    await open(page);
+    const pages = Number(execFileSync("pdfinfo", [pdf], { encoding: "utf8" }).match(/^Pages:\s+(\d+)/m)[1]);
+    expect(await slideCount(page)).toBe(pages);
+  });
+
+  test("title and subtitle of every slide are the ones of the PDF page", async ({ page }) => {
+    await open(page);
+    const slides = await page.evaluate(() =>
+      [...document.querySelectorAll(".reveal .slides > section")].map((section) => ({
+        title: section.querySelector("h2")?.textContent ?? "",
+        subtitle: section.querySelector(".subtitle")?.textContent ?? "",
+      })),
+    );
+    // Slide 1 is the title page, its text is the file made for the decoration
+    for (let n = 2; n <= slides.length; n++) {
+      const lines = pdfText(n).split("\n").map(plain).filter(Boolean);
+      expect(plain(slides[n - 1].title), `slide ${n}: title`).toBe(lines[0]);
+      expect(plain(slides[n - 1].subtitle), `slide ${n}: subtitle`).toBe(lines[1]);
+    }
   });
 });
