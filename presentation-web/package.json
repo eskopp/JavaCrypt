@@ -19,6 +19,6 @@
     "reveal.js": "6.0.2"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2"
+    "@playwright/test": "1.66.0"
   }
 }
