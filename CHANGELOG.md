@@ -4,6 +4,10 @@ All notable changes to JavaCrypt are listed here. The format follows [Keep a Cha
 
 ## [Unreleased]
 
+## [3.1.2] - 2026-12-22
+
+The last release. The program code is the same as in 3.1.1.
+
 ### Added
 
 - The release has a jar for Java 27 (`JavaCrypt-jdk27.jar`). The CI tests with Java 27 as well.
@@ -132,7 +136,8 @@ The known limitations of the encryption itself are described in [SECURITY.md](SE
 
 First release on GitHub, the state of the project when it was uploaded, under the MIT license.
 
-[Unreleased]: https://github.com/eskopp/JavaCrypt/compare/v3.1.0...main
+[Unreleased]: https://github.com/eskopp/JavaCrypt/compare/v3.1.2...HEAD
+[3.1.2]: https://github.com/eskopp/JavaCrypt/compare/v3.1.1...v3.1.2
 [3.1.0]: https://github.com/eskopp/JavaCrypt/compare/v3.0.1...v3.1.0
 [3.0.1]: https://github.com/eskopp/JavaCrypt/compare/v3.0.0...v3.0.1
 [3.0.0]: https://github.com/eskopp/JavaCrypt/compare/v2.1.0...v3.0.0
