@@ -65,12 +65,12 @@ layout: hextra-home
 <h2 id="quick-start" style="font-size:1.875rem;line-height:2.25rem;font-weight:700;margin:3.5rem 0 1.5rem;">Quick start</h2>
 
 ```bash
-java -jar JavaCrypt.jar -genkeys priv.key pub.key
-java -jar JavaCrypt.jar -encrypt pub.key secret.txt secret.enc
-java -jar JavaCrypt.jar -decrypt priv.key secret.enc secret.txt
+java -jar JavaCrypt-jdk21.jar -genkeys priv.key pub.key
+java -jar JavaCrypt-jdk21.jar -encrypt pub.key secret.txt secret.enc
+java -jar JavaCrypt-jdk21.jar -decrypt priv.key secret.enc decrypted.txt
 ```
 
-The jar is on the [releases page](https://github.com/eskopp/JavaCrypt/releases/latest). All commands, options and examples are in the [usage guide](docs/usage/).
+Take the jar for your Java version from the [releases page](https://github.com/eskopp/JavaCrypt/releases/latest), the commands use the one for Java 21. All commands, options and examples are in the [usage guide](docs/usage/).
 
 {{< callout type="warning" >}}
 JavaCrypt is a demo and nobody independent has audited it. It is not meant to protect real data. The known limits are listed under [Security](docs/security/).
